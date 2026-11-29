@@ -1,6 +1,6 @@
 # Sharp PC-1600 Command Index
 
-→ [README](README.md) · [BASIC Reference](PC-1600-BASIC-Reference.md) · [Error Code Reference](PC-1600-Error-Codes.md)
+→ [README](README.md) · [BASIC Reference](PC-1600-BASIC-Reference.md) · [Error Code Reference](PC-1600-Error-Codes.md) · [Keyword Tokens](Keyword-Tokens.md)
 
 Every PC-1600 BASIC command, statement and function (Operation Manual, Appendix G), grouped by topic.
 Each command links to its entry in the [command dictionary](PC-1600-BASIC-Reference.md#14-basic-command-dictionary)

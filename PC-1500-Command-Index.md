@@ -1,6 +1,6 @@
 # Sharp PC-1500 Command Index
 
-→ [README](README.md) · [BASIC Reference](PC-1500-BASIC-Reference.md) · [Error Code Reference](PC-1500-Error-Codes.md)
+→ [README](README.md) · [BASIC Reference](PC-1500-BASIC-Reference.md) · [Error Code Reference](PC-1500-Error-Codes.md) · [Keyword Tokens](Keyword-Tokens.md)
 
 Every PC-1500 BASIC command, statement and function, grouped by topic, including the commands added by the
 **CE-150** printer/plotter/cassette interface and the **CE-158** RS-232C/parallel interface.
