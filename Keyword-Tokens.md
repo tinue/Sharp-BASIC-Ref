@@ -2,9 +2,11 @@
 
 → [README](README.md) · [PC-1500 Command Index](PC-1500-Command-Index.md) · [PC-1600 Command Index](PC-1600-Command-Index.md)
 
-Every BASIC keyword of the Sharp PC-1500 (with CE-150 and CE-158) and PC-1600, with its keyboard
-abbreviation and the 2-byte token code the ROM stores in a program line. In program memory, a
-keyword is stored as its two code bytes, high byte first: `PRINT` is `F0 97`.
+Every BASIC keyword of the Sharp PC-1500 (with CE-150 and CE-158), PC-1600 and PC-1403/1403H, with
+its keyboard abbreviation and the token code the ROM stores in a program line. The PC-1500 and PC-1600
+store every keyword as two code bytes, high byte first: `PRINT` is `F0 97`. The PC-1403 stores most
+keywords as one byte (`PRINT` is `DE`) and the keywords of its second table as two bytes, the prefix
+`EF` first (`RENUM` is `EF A8`).
 
 **Abbreviation:** the shortest prefix the ROM accepts when it is followed by a dot (`P.` for
 `PRINT`). An empty cell means the keyword has no shorter form.
@@ -20,8 +22,9 @@ checks these rules and fails with the line number when one is broken:
 
 * A table starts with a heading ``## Table `Id`: title``. `Id` is a name made of letters and digits.
 * Each row has 5 columns: **Keyword** and **Abbrev** in backticks (Abbrev may be empty, and must be
-  a prefix of Keyword), **Code** as 4 hex digits, **Kind** as one of the four kinds above, and
-  free-text **Notes**.
+  a prefix of Keyword), **Code** as 2 or 4 hex digits, **Kind** as one of the four kinds above, and
+  free-text **Notes**. **Code** is the bytes the ROM stores in a program line: a one-byte token as 2
+  digits, a two-byte token (prefix first) as 4.
 * No keyword name or code appears twice in one table. The row order is kept.
 * The **Sets** table names the tables each machine uses. When two tables in a set have the same
   name or code, the one listed later wins.
@@ -29,12 +32,17 @@ checks these rules and fails with the line number when one is broken:
 
 To add a BASIC dialect, add a table and a row in the Sets table.
 
+`sde` does not read 2-digit codes yet: its parser (`build/keywords.rs`) requires 4. It pins this file
+as a submodule, so the `Pc1403` table takes effect there only once `sde` reads 2-digit codes and moves
+its pin.
+
 ## Sets
 
 | Set | Tables, in lookup order (later wins) |
 |-----|--------------------------------------|
 | `PC1500_SET` | `Pc1500`, `Ce150`, `Ce158` |
 | `PC1600_SET` | `Ce150`, `Ce158`, `Pc1600` |
+| `PC1403_SET` | `Pc1403` |
 
 ## Table `Pc1500`: PC-1500 core BASIC
 
@@ -409,3 +417,161 @@ SharpCommunicator's `SharpPc1600BasicKeywords`.
 | `STEP` |  | F1AD | Modifier |  |
 | `THEN` |  | F1AE | Modifier |  |
 | `TO` |  | F1B1 | Modifier |  |
+
+## Table `Pc1403`: PC-1403 and PC-1403H BASIC
+
+The built-in BASIC of the PC-1403 and PC-1403H. Both use the same ROMs. The PC-1403 keeps two keyword
+tables in ROM bank 08: the main table (97 keywords, one-byte tokens 80–E5) and a second table (17
+keywords) whose tokens are stored behind the prefix `EF`. The rows below are in the ROM's table order:
+first the main table, then the second one. The order decides the abbreviations.
+
+Sources: names, codes and order from the keyword tables [ROM:pc1403/extrom08.bin@446E] and
+[ROM:pc1403/extrom08.bin@485A] (PC-1403-Ref, `PC-140x/PC-140x-BASIC.md` § Keyword tables and
+abbreviations); the `EF` prefix from the tokenizer [ROM:pc1403/extrom08.bin@6F9B]; codes cross-checked
+against PC-1403-Ref `Shared/data/tokens-new.csv` and `tokens-new-ef.csv` (no difference); the
+PC-1403-only words from those files; every abbreviation and every shorter prefix typed in the Calc-U-1403
+emulator on a PC-1403H (194 prefixes, each followed by a dot, read back with `LIST`), and the stored bytes
+of `REN.:P.:X.:MD.` read with `PEEK` (`EF A8`, `DE`, `EF A1`, `80`).
+
+114 keywords.
+
+* **Abbreviations:** the tokenizer [ROM:pc1403/extrom08.bin@6E0E] looks up the first letter in a
+  per-letter index, then tries the entries of that letter in table order, the main table first and the
+  second table only when no main entry matches. A dot takes the first entry whose name starts with the
+  letters typed so far. So `D.` is `DIM`, `DE.` is `DEGREE` (not `DEG` or `DELETE`), `CO.` is `CONT`,
+  `RE.` is `RETURN` (`REN.` is `RENUM`), and `S.` is `STOP`. Letters without a main entry go straight
+  to the second table: `K.` is `KILL`, `X.` is `XOR`. The emulator gives the same keyword for every one
+  of the 194 prefixes.
+* **No longest match:** a keyword is taken as soon as its whole name has matched, whatever follows, and
+  spaces inside a keyword are skipped. `TOTAL` is stored as `TO` + `TAL`, `P R I N T` as `PRINT`, and
+  `AS N` as `ASN`.
+* **Kind:** the length byte's high nibble does not give the kind (`COS` and `SIN` differ there). The
+  statement dispatcher [ROM:pc1403/extrom08.bin@668B] takes main tokens 80–AF and `EF` tokens 80–A7 as
+  expression words, the rest as statements. Of the statements, the ones whose handler is 0D77 (ERROR 1
+  when they start a statement: `TO`, `STEP`, `THEN`, `OUTPUT`, `APPEND`, `AS`) are modifiers. Of the
+  expression words, `AND`, `OR`, `NOT` and `ROT` are operators by the operation manual's operator table,
+  `XOR` by its name; the others are functions.
+* **PC-1403 only:** not in the PC-1401/1402 ROM.
+* **`OPEN`, `CLOSE`, `SAVE`, `LOAD`:** serial-port words of the PC-1460. Schulze (*PC-1403/PC-1404
+  System- und Programmbuch*, printed page 228) writes that most of them are blocked with error messages
+  on the PC-1403. In the emulator `OPEN`, `SAVE` and `LOAD` typed alone give ERROR 1 and `LOAD "A"`
+  ERROR 8, but `CLOSE` and `SAVE "A"` end without an error.
+* **Second table:** only `DELETE` and `RENUM` are in the operation manual. The others are undocumented
+  and unverified on the machine.
+
+| Keyword | Abbrev | Code | Kind | Notes |
+|---------|--------|------|------|-------|
+| `AREAD` | `A` | E1 | Statement |  |
+| `AND` | `AN` | A1 | Operator |  |
+| `ABS` | `AB` | 99 | Function |  |
+| `ATN` | `AT` | 9F | Function |  |
+| `ASN` | `AS` | 9D | Function |  |
+| `ACS` | `AC` | 9E | Function |  |
+| `ASC` |  | A4 | Function |  |
+| `AHS` | `AH` | 8D | Function |  |
+| `AHC` |  | 8E | Function |  |
+| `AHT` |  | 8F | Function |  |
+| `BEEP` | `B` | C4 | Statement |  |
+| `CONT` | `C` | B2 | Statement |  |
+| `CLEAR` | `CL` | C9 | Statement |  |
+| `CLOAD` | `CLO` | B7 | Statement |  |
+| `CSAVE` | `CS` | B6 | Statement |  |
+| `COS` |  | 96 | Function | `CO.` is `CONT` |
+| `CHR$` | `CH` | A8 | Function |  |
+| `CLOSE` | `CLOS` | BC | Statement | PC-1403 only; blocked with errors |
+| `CUR` | `CU` | 89 | Function |  |
+| `CALL` | `CA` | CC | Statement |  |
+| `CHAIN` | `CHA` | E5 | Statement | PC-1403 only |
+| `DIM` | `D` | CB | Statement |  |
+| `DEGREE` | `DE` | C1 | Statement |  |
+| `DEG` |  | 9B | Function | `DE.` is `DEGREE` |
+| `DMS` | `DM` | 9C | Function |  |
+| `DECI` | `DEC` | 84 | Function |  |
+| `DATA` | `DA` | DC | Statement |  |
+| `END` | `E` | D8 | Statement |  |
+| `EXP` | `EX` | 93 | Function |  |
+| `FOR` | `F` | D5 | Statement |  |
+| `FACT` | `FA` | 90 | Function |  |
+| `GOTO` | `G` | C6 | Statement |  |
+| `GOSUB` | `GOS` | E0 | Statement |  |
+| `GRAD` | `GR` | C3 | Statement |  |
+| `HEX` | `H` | 85 | Function |  |
+| `HSN` | `HS` | 8A | Function |  |
+| `HCS` | `HC` | 8B | Function |  |
+| `HTN` | `HT` | 8C | Function |  |
+| `INPUT` | `I` | DF | Statement |  |
+| `IF` |  | D4 | Statement |  |
+| `INT` |  | 98 | Function |  |
+| `INKEY$` | `INK` | AD | Function |  |
+| `LIST` | `L` | B4 | Statement |  |
+| `LLIST` | `LL` | B5 | Statement |  |
+| `LPRINT` | `LP` | E2 | Statement |  |
+| `LOG` | `LO` | 92 | Function |  |
+| `LN` |  | 91 | Function |  |
+| `LOAD` | `LOA` | BE | Statement | PC-1403 only; blocked with errors |
+| `LET` | `LE` | D6 | Statement |  |
+| `LEN` |  | A6 | Function |  |
+| `LEFT$` | `LEF` | AB | Function |  |
+| `MEM` | `M` | AF | Function |  |
+| `MID$` | `MI` | AA | Function |  |
+| `MERGE` | `MER` | B8 | Statement | PC-1403 only |
+| `MDF` | `MD` | 80 | Function | PC-1403 only |
+| `NEXT` | `N` | D9 | Statement |  |
+| `NOT` | `NO` | A3 | Operator |  |
+| `NEW` |  | B1 | Statement |  |
+| `ON` | `O` | D3 | Statement |  |
+| `OPEN` | `OP` | BB | Statement | PC-1403 only; blocked with errors |
+| `OR` |  | A2 | Operator |  |
+| `PRINT` | `P` | DE | Statement |  |
+| `PASS` | `PA` | B3 | Statement |  |
+| `PI` |  | AE | Function |  |
+| `POL` | `PO` | 82 | Function |  |
+| `PEEK` | `PE` | A7 | Function |  |
+| `POKE` | `POK` | CD | Statement |  |
+| `PAUSE` | `PAU` | DD | Statement |  |
+| `RUN` | `R` | B0 | Statement |  |
+| `RETURN` | `RE` | E3 | Statement |  |
+| `READ` | `REA` | DB | Statement |  |
+| `RESTORE` | `RES` | E4 | Statement |  |
+| `RND` | `RN` | A0 | Function |  |
+| `RANDOM` | `RA` | C0 | Statement |  |
+| `RIGHT$` | `RI` | AC | Function |  |
+| `RADIAN` | `RAD` | C2 | Statement |  |
+| `REM` |  | D7 | Statement |  |
+| `REC` |  | 81 | Function |  |
+| `ROT` | `RO` | 83 | Operator | binary: `x ROT n` is the n-th root of x |
+| `RCP` | `RC` | 87 | Function |  |
+| `STOP` | `S` | DA | Statement |  |
+| `SQR` | `SQ` | 94 | Function |  |
+| `SIN` | `SI` | 95 | Function |  |
+| `SGN` | `SG` | 9A | Function |  |
+| `STR$` | `STR` | A9 | Function |  |
+| `SAVE` | `SA` | BD | Statement | PC-1403 only; blocked with errors |
+| `STEP` | `STE` | D1 | Modifier |  |
+| `SQU` |  | 88 | Function |  |
+| `THEN` | `T` | D2 | Modifier |  |
+| `TAN` | `TA` | 97 | Function |  |
+| `TRON` | `TR` | C7 | Statement |  |
+| `TROFF` | `TROF` | C8 | Statement |  |
+| `TO` |  | D0 | Modifier |  |
+| `TEN` | `TE` | 86 | Function |  |
+| `USING` | `U` | CA | Statement |  |
+| `VAL` | `V` | A5 | Function |  |
+| `WAIT` | `W` | C5 | Statement |  |
+| `APPEND` | `AP` | EFE1 | Modifier | PC-1403 only; undocumented (unverified) |
+| `AS` |  | EFE2 | Modifier | PC-1403 only; undocumented (unverified); `AS.` is `ASN`, and `AS N` with a space is `ASN` too |
+| `COPY` | `COP` | EFB6 | Statement | PC-1403 only; undocumented (unverified) |
+| `DSKF` | `DS` | EF81 | Function | PC-1403 only; undocumented (unverified) |
+| `DELETE` | `DEL` | EFA9 | Statement | PC-1403 only; `DE.` is `DEGREE` |
+| `EOF` | `EO` | EF80 | Function | PC-1403 only; undocumented (unverified) |
+| `FILES` | `FI` | EFB0 | Statement | PC-1403 only; undocumented (unverified) |
+| `INIT` | `INI` | EFB2 | Statement | PC-1403 only; undocumented (unverified) |
+| `KILL` | `K` | EFB3 | Statement | PC-1403 only; undocumented (unverified) |
+| `LOF` |  | EF82 | Function | PC-1403 only; undocumented (unverified) |
+| `LOC` |  | EF83 | Function | PC-1403 only; undocumented (unverified) |
+| `LFILES` | `LF` | EFB1 | Statement | PC-1403 only; undocumented (unverified) |
+| `NAME` | `NA` | EFB4 | Statement | PC-1403 only; undocumented (unverified) |
+| `OUTPUT` | `OU` | EFE0 | Modifier | PC-1403 only; undocumented (unverified) |
+| `RENUM` | `REN` | EFA8 | Statement | PC-1403 only; `RE.` is `RETURN` |
+| `SET` | `SE` | EFB5 | Statement | PC-1403 only; undocumented (unverified) |
+| `XOR` | `X` | EFA1 | Operator | PC-1403 only; undocumented (unverified); `5 XOR 3` gives 6 in the emulator |
