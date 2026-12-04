@@ -1509,6 +1509,10 @@ Example:
 50 TEXT
 ```
 
+`SORGN` moves only the coordinates, not the paper edges: after the example above the pen can draw from X = −100 to 116.
+
+![CE-150 paper with the drawable band X 0–216; GRAPH puts the origin at the left edge; a pen-up move to (100,100), SORGN there, and a 10×10 box drawn at the new origin](images/ce150-sorgn.svg)
+
 ---
 
 ### LINE
@@ -1696,9 +1700,7 @@ Used with `CSAVE-1` and `CLOAD-1` operations.
 ## CE-150 — Coordinate System for GRAPH Mode
 
 - `GRAPH` puts the origin (0,0) at the left edge, at the current paper position. `SORGN` moves it to the current pen position.
-- `SORGN` moves only the coordinates, not the paper edges. After `SORGN` at X = 100 the pen can draw from X = −100 to 116.
-
-![CE-150 paper with the drawable band X 0–216; GRAPH puts the origin at the left edge; a pen-up move to (100,100), SORGN there, and a 10×10 box drawn at the new origin](images/ce150-sorgn.svg)
+- `SORGN` moves only the coordinates, not the paper edges. After `SORGN` at X = 100 the pen can draw from X = −100 to 116 (see the figure under [SORGN](#sorgn--set-origin)).
 
 - X axis is horizontal (positive = right).
 - Y axis is vertical (positive = up).
