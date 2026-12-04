@@ -1699,6 +1699,8 @@ Used with `CSAVE-1` and `CLOAD-1` operations.
 
 ## CE-150 — Coordinate System for GRAPH Mode
 
+![CE-150 coordinates right after GRAPH, not to scale: the allowed range −2048 to 2047 in X and Y, the 56 mm paper roll, the drawable band X 0 to 216 over the whole Y range, and the origin (0,0) at the left stop with +X to the right and +Y up](images/ce150-coordinates.svg)
+
 - `GRAPH` puts the origin (0,0) at the left edge, at the current paper position. `SORGN` moves it to the current pen position.
 - `SORGN` moves only the coordinates, not the paper edges. After `SORGN` at X = 100 the pen can draw from X = −100 to 116 (see the figure under [SORGN](#sorgn--set-origin)).
 

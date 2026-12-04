@@ -1378,6 +1378,9 @@ GPRINT "102812F0122810"
 #### GRAPH
 - **Format:** `GRAPH` — **Abbr.** `GRAP.` — **See also:** TEXT
 - **Purpose:** Put the printer in graphics mode; resets the `PAPER` print-range limits to their defaults.
+- **Remarks:** The origin `(0,0)` is at the left carriage stop, at the current paper position. +X is to the right, +Y up. The pen draws in X 0–960; Y is limited by `PAPER` (roll: −999 to 999). Coordinates are allowed from −2048 to 2047 (ERROR 70 outside).
+
+![CE-1600P coordinates right after GRAPH, not to scale: the allowed range −2048 to 2047 in X and Y, the paper, the drawable window X 0 to 960 and Y −999 to 999 on roll paper, and the origin (0,0) at the left stop with +X to the right and +Y up](images/ce1600p-coordinates.svg)
 
 ---
 
