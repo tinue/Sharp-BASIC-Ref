@@ -507,7 +507,7 @@ PRINT A, B, C       : REM columns at positions 0, 10, 20
 
 ## Display Graphics
 
-The PC-1500 display has 156 dot columns numbered 0–155. Each column is 7 dots tall; the dot rows have bit weights 1 (bottom), 2, 4, 8, 16, 32, 64 (top). A value of 127 lights all 7 dots; 0 is blank.
+The PC-1500 display has 156 dot columns numbered 0–155. Each column is 7 dots tall; the dot rows have bit weights 1 (top), 2, 4, 8, 16, 32, 64 (bottom). A value of 127 lights all 7 dots; 0 is blank.
 
 Text and graphics share the same display. `CLS` clears everything.
 
@@ -539,21 +539,14 @@ Outputs dot patterns to the display starting at the current graphics cursor posi
 ```
 GPRINT "7F7F7F"             : REM three solid columns
 GPRINT 127; 0; 127          : REM solid, gap, solid
-GPRINT 8; 4; 2; 1           : REM diagonal pattern (top to bottom)
+GPRINT 8; 4; 2; 1           : REM diagonal rising to the right
 GPRINT &7F, &7F             : REM two solid columns with gap between
 ```
 
-Bit weights (for constructing patterns):
+Bit weights (for constructing patterns): each column is the sum of its lit dots, **1 at the top** to **64 at the
+bottom**. The operation manual designs an up arrow this way:
 
-| Bit weight | Row position |
-|-----------|-------------|
-| 1 | Bottom |
-| 2 | |
-| 4 | |
-| 8 | Middle |
-| 16 | |
-| 32 | |
-| 64 | Top |
+![A 5-column, 7-row dot grid of an up arrow: column values 4, 2, 127, 2, 4](images/pc1500-gprint-column.svg)
 
 ---
 
