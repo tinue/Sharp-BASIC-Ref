@@ -3,12 +3,12 @@
 → [README](README.md) · [Command Index](PC-1403-Command-Index.md) · [Error Code Reference](PC-1403-Error-Codes.md) · [Keyword Tokens](Keyword-Tokens.md#table-pc1403-pc-1403-and-pc-1403h-basic)
 
 > **Sources:** the PC-1403 Operation Manual (chapters 4–8 and the appendices), the CE-140F Pocket Disk
-> Drive operation manual, the period books by Schulze and Laue, and the annotated disassembly of the
-> PC-1403 ROM (CPU ROM and banks 08–0B). Where the ROM and the manual disagree, this reference follows the
-> ROM. Behaviour read from the ROM that has not yet been tried on a machine carries a small marker such as
-> <sup>[v1](#v1)</sup>, which leads to the list in [Not yet verified](#not-yet-verified). ROM addresses are
-> given as `[ROM:pc1403/<image>@<address>]`; the images are `introm.bin` (CPU ROM 0000–1FFF) and
-> `extrom08.bin` … `extrom0b.bin` (banks 08–0B at 4000–7FFF).
+> Drive operation manual, the period books by Schulze and Laue, and the commented disassembly of the
+> PC-1403 ROM in [PC-1403-ROM](https://github.com/tinue/PC-1403-ROM). Where the ROM and the manual disagree,
+> this reference follows the ROM. Behaviour read from the ROM that has not yet been tried on a machine carries
+> a small marker such as <sup>[v1](#v1)</sup>, which leads to the list in [Not yet verified](#not-yet-verified).
+> ROM references link to the disassembly: `ROM 0D77` is an address in the CPU ROM (0000–1FFF), `ROM 0A:5734` an
+> address in ROM bank 0A (banks 08–0B appear at 4000–7FFF).
 > The calculator functions of CAL mode (statistics, matrices) are not covered.
 
 ---
@@ -52,7 +52,7 @@ line.
 
 Some keywords work only as direct commands, others only in a program. The ROM checks this before it runs the
 statement and gives ERROR 1 otherwise<sup>[v6](#v6)</sup>
-[ROM:pc1403/extrom08.bin@66D3]:
+[ROM 08:66D3](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L8770):
 
 | Permission | Keywords |
 |------------|----------|
@@ -175,7 +175,7 @@ Rules:
 
 Operators of the same level are evaluated left to right. For levels 3 and 4 the later entry binds tighter:
 `-2^4` is −(2⁴) = −16. Inside level 3, `MDF`, `REC`, `POL`, `DECI` and `HEX` bind tighter than the other
-functions [ROM:pc1403/extrom08.bin@5F24].
+functions [ROM 08:5F24](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L7036).
 
 * Functions need no parentheses around a single argument: `LOG 100+100` is `(LOG 100)+100`. Functions with two
   or more arguments need them: `LEFT$(A$,2)`.
@@ -219,7 +219,7 @@ parts of other statements (`FOR`, `IF`, `OPEN`, `NAME`, `COPY`); at the start of
 - **Purpose:** Bitwise logic on 16-bit integers. In conditions they combine comparisons:
   `IF A>0 AND B>0 THEN 100`.
 - **Remarks:** `17 OR 22` = 23; `5 XOR 3` = 6; `NOT 1` = −2, not 0 (write `A=0` rather than `NOT A`). `XOR`
-  binds like `AND` and `OR` [ROM:pc1403/extrom08.bin@4CDD].
+  binds like `AND` and `OR` [ROM 08:4CDD](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L2532).
 
 #### AREAD
 - **Format:** `AREAD <variable>` — **Abbr.** `A.` — **See also:** INPUT, [Labels and the DEF key](#labels-and-the-def-key)
@@ -272,7 +272,7 @@ Typing `7`, then **DEF** **X**, shows 49.
 - **Purpose:** Runs a machine-code routine at `address` (0–65535). The routine ends with `RTN` (opcode 37).
 - **Remarks:** BASIC builds a `JP address` at FF60–FF62 and calls it, with X = the interpreter's text pointer
   (saved in FF2A–FF2B). The ROM bank at 4000–7FFF is **0B** when the routine starts, and the routine must leave
-  bank 0B selected<sup>[v8](#v8)</sup>. The carry flag is cleared on return, and J must be 1 [ROM:pc1403/extrom0b.bin@7937].
+  bank 0B selected<sup>[v8](#v8)</sup>. The carry flag is cleared on return, and J must be 1 [ROM 0B:7937](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0B.asm#L13291).
   An address out of range is ERROR 3, a string ERROR 9.
 
 #### CHAIN
@@ -303,7 +303,7 @@ Typing `7`, then **DEF** **X**, shows 49.
   name. An asterisk at the right of the display shows that loading is under way.
 - **Remarks:** Direct command only. The tape is searched until the name is found; press **BRK** to give up.
   An error while loading leaves the program in memory invalid. The PC-1403 also reads programs saved by the
-  PC-1245/1250/1251/1255 series and the PC-1211 and converts them<sup>[v9](#v9)</sup> [ROM:pc1403/extrom0a.bin@5836].
+  PC-1245/1250/1251/1255 series and the PC-1211 and converts them<sup>[v9](#v9)</sup> [ROM 0A:5836](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L5437).
 
 #### CLOAD?
 - **Format:** `CLOAD? ["<name>"]` — **Abbr.** `CLO.?` — **See also:** CLOAD, CSAVE
@@ -322,7 +322,7 @@ CLOAD M "MUSIC";&E100
 
 - **Remarks:** Takes only machine-code files (tape ID 76). The target address is not checked: a file can be loaded
   over the system RAM or the BASIC program<sup>[v9](#v9)</sup>. Every full 120-byte block is checked; a checksum error is ERROR 8.
-  [ROM:pc1403/extrom0a.bin@5DE5]
+  [ROM 0A:5DE5](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L6696)
 
 #### CLOSE
 - **Format:** `CLOSE [#<n>[,#<n>…]]` — **Abbr.** `CLOS.` — **See also:** OPEN
@@ -372,7 +372,7 @@ CSAVE M "MUSIC";&E030,&E1FF
 - **Remarks:** Note the `;` after the name. The file (tape ID 76) stores the start address and the length; `CLOAD M`
   loads it back to the same place unless given another address. `end` below `start` is ERROR 9; nothing is saved
   when the BASIC program has a password. A 16 KB file takes about 7 min 18 s (about 26 ms per byte).
-  [ROM:pc1403/extrom0a.bin@5734]
+  [ROM 0A:5734](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L5218)
 
 #### CUR
 - **Format:** `CUR <x>` — **Abbr.** `CU.` — **See also:** SQR, ROT
@@ -391,12 +391,12 @@ CSAVE M "MUSIC";&E030,&E1FF
 ```
 
 - **Remarks:** Program only. Only a `DATA` at the start of a line (after an optional label and `:`) is found by
-  `READ`<sup>[v3](#v3)</sup> [ROM:pc1403/extrom08.bin@7392].
+  `READ`<sup>[v3](#v3)</sup> [ROM 08:7392](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L11666).
 
 #### DECI
 - **Format:** `DECI <hex digits>` · `DECI(<x>)` — **Abbr.** `DEC.` — **See also:** HEX
 - **Purpose:** Reads hexadecimal digits as a number, like `&`: `DECI FF` is 255. As a function it turns a
-  value shown by `HEX` back into its decimal form<sup>[v10](#v10)</sup> [ROM:pc1403/extrom08.bin@5CBA].
+  value shown by `HEX` back into its decimal form<sup>[v10](#v10)</sup> [ROM 08:5CBA](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L6496).
 
 #### DEG
 - **Format:** `DEG <d.mmss>` — **Abbr.** none (`DE.` is DEGREE) — **See also:** DMS
@@ -420,7 +420,7 @@ DELETE 100,
 - **Remarks:** Direct command in PRO mode only (ERROR 9 in RUN mode). Both numbers must be existing lines
   (ERROR 4). `DELETE` alone, `,` alone or text after the numbers is ERROR 1. With a password, nothing is deleted.
   After `MERGE`, only the last merged program can be changed: `from,` runs to its end and `,to` starts at its first
-  line<sup>[v5](#v5)</sup> [ROM:pc1403/extrom08.bin@77C6].
+  line<sup>[v5](#v5)</sup> [ROM 08:77C6](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L12753).
 
 #### DIM
 - **Format:** `DIM <name>(<n>[,<m>])[*<len>][,…]` — **Abbr.** `D.` — **See also:** CLEAR, [Variables](#variables)
@@ -442,7 +442,7 @@ DELETE 100,
 - **Format:** `DSKF(<drive>)` — **Abbr.** `DS.` — **See also:** FILES, LOF
 - **Purpose:** Free bytes on the disk: `DSKF(1)` for X:, `DSKF(2)` for Y:. Space is used in 512-byte sectors, so
   a 200-byte program takes 512 bytes. A formatted side has 62464 bytes.
-- **Remarks:** A value other than 1 or 2 is ERROR 2 [ROM:pc1403/extrom0a.bin@7E63].
+- **Remarks:** A value other than 1 or 2 is ERROR 2 [ROM 0A:7E63](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L13228).
 
 ---
 
@@ -461,7 +461,7 @@ DELETE 100,
 50 IF EOF(2) THEN CLOSE #2: END
 ```
 
-- **Remarks:** A file that is not open is an error; `n` outside 2–7 is ERROR 2 [ROM:pc1403/extrom0a.bin@7E05].
+- **Remarks:** A file that is not open is an error; `n` outside 2–7 is ERROR 2 [ROM 0A:7E05](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L13138).
 
 #### EXP
 - **Format:** `EXP <x>` — **Abbr.** `EX.` — **See also:** LN, TEN
@@ -480,7 +480,7 @@ DELETE 100,
 - **Purpose:** Shows the disk directory one entry at a time: name, extension and attribute (`P` = protected).
   **↓** or **ENTER** shows the next entry, **↑** the previous one; **C·CE** or **BRK** ends. Wild cards `*` and
   `?` select files: `FILES "X:A*"`.
-- **Remarks:** Direct command only. `FILES` alone uses the drive of the last `FILES` [ROM:pc1403/extrom0a.bin@77A7].
+- **Remarks:** Direct command only. `FILES` alone uses the drive of the last `FILES` [ROM 0A:77A7](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L11802).
 
 #### FOR … TO … STEP
 - **Format:** `FOR <var>=<start> TO <limit> [STEP <step>]` — **Abbr.** `F.`, `STE.` — **See also:** NEXT
@@ -513,7 +513,7 @@ DELETE 100,
   `GOTO` keeps the variables and arrays, the `WAIT` time, the `USING` format, `PRINT=LPRINT` and the `DATA`
   pointer; like `RUN` it clears the FOR and GOSUB stacks. DEF + label works like `GOTO`.
 - **Remarks:** The target may not contain a comma. In a program, the line must end right after the target:
-  `10 GOTO 30:END` is ERROR 1<sup>[v1](#v1)</sup> [ROM:pc1403/extrom08.bin@7321].
+  `10 GOTO 30:END` is ERROR 1<sup>[v1](#v1)</sup> [ROM 08:7321](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L11537).
 
 #### GRAD
 - **Format:** `GRAD` — **Abbr.** `GR.` — **See also:** DEGREE, RADIAN
@@ -533,7 +533,7 @@ DELETE 100,
 - **Purpose:** Shows an integer in hexadecimal: `PRINT HEX 255` shows `FF`. Up to 10 hex digits; a negative
   number appears as its 40-bit two's complement (leading `F`).
 - **Remarks:** The result keeps its decimal value: as soon as it is used in a further operation it is turned
-  back into the number<sup>[v10](#v10)</sup> [ROM:pc1403/extrom08.bin@4A47]. A fraction or |n| ≥ 10^10 is ERROR 2.
+  back into the number<sup>[v10](#v10)</sup> [ROM 08:4A47](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L1689). A fraction or |n| ≥ 10^10 is ERROR 2.
 
 ---
 
@@ -556,7 +556,7 @@ DELETE 100,
 - **Format:** `INIT "X:"` · `INIT "Y:"` — **Abbr.** `INI.` — **See also:** FILES
 - **Purpose:** Formats one side of a disk, erasing everything on it. A new disk must be formatted first; turn the
   disk over and repeat for the second side.
-- **Remarks:** Direct command only. The drive must be written as a literal string [ROM:pc1403/extrom0a.bin@7DB1].
+- **Remarks:** Direct command only. The drive must be written as a literal string [ROM 0A:7DB1](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L13067).
 
 #### INKEY$
 - **Format:** `INKEY$` — **Abbr.** `INK.` — **See also:** INPUT
@@ -569,7 +569,7 @@ DELETE 100,
 ```
 
 - **Remarks:** The key must be down while INKEY$ runs; the ROM scans once and always reads the unshifted key
-  value<sup>[v13](#v13)</sup> [ROM:pc1403/extrom08.bin@5FFF]. In a program started with DEF, the first INKEY$ may
+  value<sup>[v13](#v13)</sup> [ROM 08:5FFF](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L7275). In a program started with DEF, the first INKEY$ may
   return the start key.
 
 #### INPUT
@@ -600,7 +600,7 @@ INPUT# "DATA1";A,B,X,Y
 
 - **Remarks:** Tape: if the file has more items than the list, the rest is skipped; if fewer, the computer waits
   for more (press **BRK**). The PC-1403 also reads data files of the PC-1245/1250 series and the PC-1211. Disk: a
-  missing simple variable is created [ROM:pc1403/extrom0a.bin@6B78]. A list without variables is ERROR 1.
+  missing simple variable is created [ROM 0A:6B78](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L9509). A list without variables is ERROR 1.
 
 #### INT
 - **Format:** `INT <x>` — **Abbr.** none
@@ -636,7 +636,7 @@ INPUT# "DATA1";A,B,X,Y
 #### LFILES
 - **Format:** `LFILES ["X:[<name>]"]` — **Abbr.** `LF.` — **See also:** FILES
 - **Purpose:** Prints the disk directory on the printer (the CE-126P, or a serial printer).
-- **Remarks:** Direct command only. Without a printer the command does nothing<sup>[v15](#v15)</sup> [ROM:pc1403/extrom0a.bin@78CF].
+- **Remarks:** Direct command only. Without a printer the command does nothing<sup>[v15](#v15)</sup> [ROM 0A:78CF](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L12032).
 
 #### LIST
 - **Format:** `LIST [<line> | "<label>"]` — **Abbr.** `L.` — **See also:** LLIST
@@ -667,13 +667,13 @@ LOAD "X:TEST"
 - **Remarks:** Direct command only. Variables are kept unless the larger program needs their space (then all but
   A–Z are cleared). Loading a binary file closes all files. A read error leaves no binary program; an ASCII
   program is loaded up to the line before the error, and an ASCII line without a line number is ERROR 4. A file
-  that is not a program is ERROR 9; no drive is ERROR 8 [ROM:pc1403/extrom0a.bin@6E41].
+  that is not a program is ERROR 9; no drive is ERROR 8 [ROM 0A:6E41](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L10079).
 
 #### LOAD M
 - **Format:** `LOAD M "X:<name>[.<ext>]"[,<address>]` — **Abbr.** `LOA.M` — **See also:** SAVE M, CLOAD M, CALL
 - **Purpose:** Loads a machine-code file saved with [SAVE M](#save-m), to its own start address or to `address`.
 - **Remarks:** Without `address`, a file that has an entry address is started at once (as if by `CALL`)
-  <sup>[v16](#v16)</sup> [ROM:pc1403/extrom0a.bin@74C7]. A file that is not a `SAVE M` file is ERROR 9.
+  <sup>[v16](#v16)</sup> [ROM 0A:74C7](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L11291). A file that is not a `SAVE M` file is ERROR 9.
 
 #### LOC
 - **Format:** `LOC(<n>)` — **Abbr.** none — **See also:** LOF, EOF
@@ -709,7 +709,7 @@ LOAD "X:TEST"
 ```
 
 - **Remarks:** Rounds half up. Without a `USING` format, or with a format without a decimal point, `x` is kept. A
-  value that does not fit the format is ERROR 2<sup>[v14](#v14)</sup> [ROM:pc1403/extrom08.bin@5060].
+  value that does not fit the format is ERROR 2<sup>[v14](#v14)</sup> [ROM 08:5060](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L3405).
 
 #### MEM
 - **Format:** `MEM` — **Abbr.** `M.`
@@ -756,7 +756,7 @@ LOAD "X:TEST"
 - **Purpose:** Calls the subroutine at the k-th line of the list (`k` is cut to an integer). After its `RETURN`,
   execution continues after the ON statement.
 - **Remarks:** Program only. The targets may not contain commas. If `k` is 0, negative or larger than the list,
-  no subroutine is called and execution continues after the ON statement<sup>[v2](#v2)</sup> [ROM:pc1403/extrom08.bin@7298].
+  no subroutine is called and execution continues after the ON statement<sup>[v2](#v2)</sup> [ROM 08:7298](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L11369).
 
 #### ON … GOTO
 - **Format:** `ON <k> GOTO <line>,<line>[,…]` — **Abbr.** `O.` — **See also:** GOTO
@@ -782,7 +782,7 @@ LOAD "X:TEST"
 
 - **Remarks:** The drive is required; `n` is a single digit, not an expression. The extension is not added
   automatically. Errors: the file is missing (INPUT, APPEND), protected (OUTPUT, APPEND), or `n` already in use
-  [ROM:pc1403/extrom0a.bin@7B12].
+  [ROM 0A:7B12](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L12501).
 
 ---
 
@@ -797,7 +797,7 @@ LOAD "X:TEST"
   keyword as a password. Anything after the closing quote is wrong: `PASS "ABC":A=1` is ERROR 1.
   `PASS "<password>";` (with a `;` after the quote) also sets a **machine lock** (FF00 bit 0) that `PASS` cannot
   remove: from then on `RUN`, `CLOAD`, `CLOAD M`, `CSAVE M` and `CLEAR` in a program give ERROR 1, and `LOAD` and
-  `SAVE` do nothing<sup>[v7](#v7)</sup> [ROM:pc1403/extrom0b.bin@7887].
+  `SAVE` do nothing<sup>[v7](#v7)</sup> [ROM 0B:7887](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0B.asm#L13120).
 
 #### PAUSE
 - **Format:** as [PRINT](#print) — **Abbr.** `PAU.` — **See also:** PRINT, WAIT
@@ -922,7 +922,7 @@ RENUM 100,50,10
 - **Format:** `RESTORE [<line>]` — **Abbr.** `RES.` — **See also:** READ, DATA
 - **Purpose:** Resets the `DATA` pointer to the first `DATA` of the program, or of the given line.
 - **Remarks:** Program only. Line `n` must exist (else ERROR 4), and the next `READ` starts with the `DATA` of line
-  `n` itself (or the first DATA line after it)<sup>[v3](#v3)</sup> [ROM:pc1403/extrom08.bin@740D].
+  `n` itself (or the first DATA line after it)<sup>[v3](#v3)</sup> [ROM 08:740D](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L11776).
 
 #### RETURN
 - **Format:** `RETURN` — **Abbr.** `RE.` — **See also:** GOSUB
@@ -965,21 +965,21 @@ SAVE "X:TEST"
 
 - **Remarks:** An existing file is replaced, unless it is protected (error). Saves the last merged program block. A
   binary save closes all files. A protected or empty program is not saved, without an error
-  [ROM:pc1403/extrom0a.bin@729B]. A disk side holds at most 48 files.
+  [ROM 0A:729B](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L10880). A disk side holds at most 48 files.
 
 #### SAVE M
 - **Format:** `SAVE M "X:<name>[.<ext>]",<start>,<end>[,<entry>]` — **Abbr.** `SA.M` — **See also:** LOAD M, CSAVE M
 - **Purpose:** Saves the memory from `start` to `end` to disk as a machine-code file. With `entry`, `LOAD M` starts
   the code at that address after loading<sup>[v16](#v16)</sup>.
 - **Remarks:** `end` below `start` is ERROR 9, an address out of range ERROR 3. With a BASIC password nothing is
-  saved [ROM:pc1403/extrom0a.bin@7633].
+  saved [ROM 0A:7633](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L11536).
 
 #### SET
 - **Format:** `SET "X:<name>.<ext>","P"` · `SET "X:<name>.<ext>"," "` — **Abbr.** `SE.` — **See also:** KILL, FILES
 - **Purpose:** Protects a disk file (`"P"`) against deletion and overwriting, or removes the protection (`" "`).
   Wild cards are allowed, but the extension must be given.
 - **Remarks:** Direct command only. The attribute must be a literal upper-case `"P"` or `" "`. An open file cannot
-  be changed [ROM:pc1403/extrom0a.bin@7D15].
+  be changed [ROM 0A:7D15](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L12933).
 
 #### SGN
 - **Format:** `SGN <x>` — **Abbr.** `SG.`
@@ -1026,7 +1026,7 @@ SAVE "X:TEST"
 - **Purpose:** Trace mode for debugging: the program stops and shows the line number; **↓** continues, **↑** shows
   the statement just executed. `TROFF` ends it.
 - **Remarks:** It stops at the end of each line and after each jump, not at every `:` within a line<sup>[v4](#v4)</sup>
-  [ROM:pc1403/extrom08.bin@7470].
+  [ROM 08:7470](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L11906).
 
 ---
 
@@ -1051,7 +1051,7 @@ SAVE "X:TEST"
 - **Purpose:** The number written in the string. `VAL "1.59"` is 1.59. Reading stops at the first character that
   is not a digit, sign, point or `E`; a string that does not start with a number gives 0.
 - **Remarks:** Spaces and any number of leading `+` and `-` are skipped; an odd count of `-` makes the value negative
-  (`VAL "--5"` is 5)<sup>[v12](#v12)</sup> [ROM:pc1403/extrom08.bin@4E1C].
+  (`VAL "--5"` is 5)<sup>[v12](#v12)</sup> [ROM 08:4E1C](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L2877).
 
 ---
 
@@ -1152,7 +1152,7 @@ cassette recorder (gray plug to EAR, black plug to MIC, the small plug to REM fo
 ### Tape files
 
 All files start with a leader tone of about 8 s, then an ID byte and a name block. The PC-1403 writes and reads
-these IDs [ROM:pc1403/extrom0a.bin@5BF0]:
+these IDs [ROM 0A:5BF0](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L6219):
 
 | ID | Written by | Read by | After the name block |
 |----|-----------|---------|----------------------|
@@ -1167,7 +1167,7 @@ about 26 ms each, so a 6 KB program takes about 2½ minutes.
 
 The `CSAVE M` header is 8 bytes: 4 bytes that the ROM never sets (they hold whatever the last calculation left in
 a work register), the start address (high, low), and the length − 1 (high, low). Other programs that read PC-1403
-tapes must not expect zeros in the first four bytes [ROM:pc1403/extrom0a.bin@5734]. The full byte-level format
+tapes must not expect zeros in the first four bytes [ROM 0A:5734](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L5218). The full byte-level format
 is in PC-1403-Ref, [`Shared/Tape-Format.md`](https://github.com/tinue/PC-1403-Ref/blob/main/Shared/Tape-Format.md).
 
 ### Programs from other models
@@ -1325,91 +1325,92 @@ on. Each item names the ROM place and a test.
 <a id="v1"></a>
 **v1 — GOTO, ON … GOTO and RETURN end the line.** In a running program the CR must follow the target of `GOTO` and
 `ON … GOTO`, and `RETURN`: `10 GOTO 30:END` is ERROR 1. `GOSUB` may be followed by `:`.
-[ROM:pc1403/extrom08.bin@7321] [ROM:pc1403/extrom08.bin@730B] [ROM:pc1403/extrom08.bin@7338].
+[ROM 08:7321](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L11537) [ROM 08:730B](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L11486) [ROM 08:7338](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L11556).
 *Test:* `10 GOTO 30:END`, `30 PRINT 1`, RUN; then `10 GOSUB 30:END`, `30 RETURN:END`.
 
 <a id="v2"></a>
 **v2 — ON with k out of range continues after the statement**, not on the next line as the manual says.
-[ROM:pc1403/extrom08.bin@7298]. *Test:* `10 ON 5 GOTO 100,200:PRINT "X"` must print X.
+[ROM 08:7298](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L11369). *Test:* `10 ON 5 GOTO 100,200:PRINT "X"` must print X.
 
 <a id="v3"></a>
 **v3 — RESTORE n and DATA.** Line n must exist (else ERROR 4) and READ starts at line n itself; the manual says the first
 DATA line after n. Only a DATA at the start of a line (after an optional label) is found.
-[ROM:pc1403/extrom08.bin@740D] [ROM:pc1403/extrom08.bin@7392]. *Test:* `RESTORE 30` with DATA in line 30; `RESTORE 25`
+[ROM 08:740D](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L11776) [ROM 08:7392](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L11666). *Test:* `RESTORE 30` with DATA in line 30; `RESTORE 25`
 with no line 25; `20 A=1:DATA 5`.
 
 <a id="v4"></a>
 **v4 — TRON stops per line**, at each line end and after each jump, not after each statement.
-[ROM:pc1403/extrom08.bin@7470]. *Test:* TRON with `10 A=1:B=2:C=3`.
+[ROM 08:7470](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L11906). *Test:* TRON with `10 A=1:B=2:C=3`.
 
 <a id="v5"></a>
 **v5 — DELETE works in the last merged block only.** Also, when the bytes behind the deleted range (including the end
 mark) are an exact multiple of 256, the ROM moves 256 bytes too many and the end pointer FF03 ends 256 bytes too high.
-[ROM:pc1403/extrom08.bin@77C6]. *Test:* DELETE after MERGE; DELETE with a 256-byte remainder, then `PEEK &FF03`, `&FF04`.
+[ROM 08:77C6](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L12753). *Test:* DELETE after MERGE; DELETE with a 256-byte remainder, then `PEEK &FF03`, `&FF04`.
 
 <a id="v6"></a>
 **v6 — Direct-only and program-only keywords.** The permission bits in the keyword table make the listed keywords
 ERROR 1 in the wrong place. Unlike the manual, `CSAVE` is also allowed in a program.
-[ROM:pc1403/extrom08.bin@66D3] [ROM:pc1403/extrom08.bin@67BE]. *Test:* `10 MERGE`, `10 CSAVE "A"`, a direct `CHAIN`.
+[ROM 08:66D3](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L8770) [ROM 08:67BE](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L8972). *Test:* `10 MERGE`, `10 CSAVE "A"`, a direct `CHAIN`.
 
 <a id="v7"></a>
 **v7 — The machine lock of `PASS "w";`.** A `;` after the password sets FF00 bit 0, which blocks `RUN`, `CLOAD`,
 `CLOAD M`, `CSAVE M`, `CLEAR` in a program and the disk `LOAD`/`SAVE`, and which `PASS` cannot remove (ERROR 9). How
 to remove it, short of a full reset, is not known.
-[ROM:pc1403/extrom0b.bin@7887] [ROM:pc1403/extrom0a.bin@5734] [ROM:pc1403/extrom0a.bin@4705].
+[ROM 0B:7887](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0B.asm#L13120) [ROM 0A:5734](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L5218) [ROM 0A:4705](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L1780).
 *Test (emulator first):* `PASS "AB";`, `PEEK &FF00`, `RUN`, `PASS "AB"`.
 
 <a id="v8"></a>
 **v8 — The ROM bank during CALL** is 0B, and user code must return with 0B selected.
-[ROM:pc1403/extrom0b.bin@7937]. *Test:* `CALL` a routine `LIDP 3C00; LDD; LIDP addr; STD; RTN`, then PEEK addr.
+[ROM 0B:7937](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0B.asm#L13291). *Test:* `CALL` a routine `LIDP 3C00; LDD; LIDP addr; STD; RTN`, then PEEK addr.
 
 <a id="v9"></a>
 **v9 — Tape reading details.** `CLOAD`, `MERGE`, `CHAIN` and `INPUT#` accept old-series and PC-1211 files.
 `CLOAD M` does not check the target address and stops reading after the last byte (the end mark and the last block's
 checksum are not read).
-[ROM:pc1403/extrom0a.bin@5836] [ROM:pc1403/extrom0a.bin@5DE5]. *Test:* load a PC-1251 and a PC-1211 recording;
+[ROM 0A:5836](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L5437) [ROM 0A:5DE5](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L6696). *Test:* load a PC-1251 and a PC-1211 recording;
 `CLOAD M` of a file with a damaged last block.
 
 <a id="v10"></a>
 **v10 — HEX and DECI.** `HEX` shows up to 10 hex digits, negative numbers as 40-bit two's complement, and the result is
 turned back into its value when used further. `DECI` followed by hex digits reads them like `&`.
-[ROM:pc1403/extrom08.bin@4A47] [ROM:pc1403/extrom08.bin@5CBA] [ROM:pc1403/extrom08.bin@5227].
+[ROM 08:4A47](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L1689) [ROM 08:5CBA](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L6496) [ROM 08:5227](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L3871).
 *Test:* `PRINT HEX 255`, `PRINT HEX -1`, `PRINT HEX 255+1`, `PRINT DECI FF`.
 
 <a id="v11"></a>
 **v11 — A bad USING mask is ERROR 1**, not ERROR 7 as the manual says; ERROR 7 is only a value that does not fit.
-[ROM:pc1403/extrom09.bin@52C4] [ROM:pc1403/extrom09.bin@515A]. *Test:* `USING "##X"`, `USING "&#&"`.
+[ROM 09:52C4](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK09.asm#L3746) [ROM 09:515A](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK09.asm#L3451). *Test:* `USING "##X"`, `USING "&#&"`.
 
 <a id="v12"></a>
 **v12 — VAL skips signs:** blanks and any number of leading `+` and `-` are skipped, an odd count of `-` makes the value
-negative. [ROM:pc1403/extrom08.bin@4E1C]. *Test:* `VAL "--5"`, `VAL " -+-3"`.
+negative. [ROM 08:4E1C](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L2877). *Test:* `VAL "--5"`, `VAL " -+-3"`.
 
 <a id="v13"></a>
 **v13 — INKEY$ reads the key held at that moment**, once, without debouncing, and always as the unshifted key.
-[ROM:pc1403/extrom08.bin@5FFF]. *Test:* a loop printing `ASC INKEY$` while SHIFT + a key is held.
+[ROM 08:5FFF](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L7275). *Test:* a loop printing `ASC INKEY$` while SHIFT + a key is held.
 
 <a id="v14"></a>
 **v14 — MDF rounding.** MDF rounds half up to the decimals of the USING format, keeps x when the format has no point,
 and gives ERROR 2 when the value does not fit the format or would need more than 10 digits.
-[ROM:pc1403/extrom08.bin@5060]. *Test:* `USING "##.##"` with `MDF 2.345`, `MDF 99.999`, `MDF 1E10`.
+[ROM 08:5060](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L3405). *Test:* `USING "##.##"` with `MDF 2.345`, `MDF 99.999`, `MDF 1E10`.
 
 <a id="v15"></a>
 **v15 — The CE-140F commands.** Syntax, defaults and errors of all disk commands (`OPEN` … `SET`, `EOF`, `LOC`, `LOF`,
 `DSKF`, `SAVE M`, `LOAD M`, `LFILES`) are taken from the CE-140F manual and the PC-1403 ROM; they have not been run
 on a PC-1403 with a drive. Without a drive, `LOAD "A"` gives ERROR 8 and `CLOSE` and `SAVE "A"` end quietly
 (checked in an emulator).
-[ROM:pc1403/extrom0a.bin@6E41] … [ROM:pc1403/extrom0a.bin@7E6B]. *Test:* each command with a CE-140F.
+[ROM 0A:6E41](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L10079) … [ROM 0A:7E6B](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L13249). *Test:* each command with a CE-140F.
 
 <a id="v16"></a>
 **v16 — SAVE M entry address and LOAD M auto-start.** `SAVE M` stores an optional entry address; `LOAD M` without an
 address calls it after loading when it is not zero.
-[ROM:pc1403/extrom0a.bin@7633] [ROM:pc1403/extrom0a.bin@74C7]. *Test:* `SAVE M` a routine that beeps, then `LOAD M`.
+[ROM 0A:7633](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L11536) [ROM 0A:74C7](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L11291). *Test:* `SAVE M` a routine that beeps, then `LOAD M`.
 
 ---
 
 ## See also
 
 - [PC-1403 Command Index](PC-1403-Command-Index.md) · [PC-1403 Error Codes](PC-1403-Error-Codes.md) · [Keyword Tokens, table `Pc1403`](Keyword-Tokens.md#table-pc1403-pc-1403-and-pc-1403h-basic)
+- [PC-1403-ROM](https://github.com/tinue/PC-1403-ROM): the PC-1403 ROM dumps and their commented disassembly.
 - [PC-1403-Ref](https://github.com/tinue/PC-1403-Ref): hardware and firmware reference for the SC61860 pocket
   computers (memory maps, system RAM, ROM routines, tape and 11-pin formats).
 - [PC-1500 BASIC Reference](PC-1500-BASIC-Reference.md) · [PC-1600 BASIC Reference](PC-1600-BASIC-Reference.md)

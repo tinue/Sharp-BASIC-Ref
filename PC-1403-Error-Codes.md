@@ -69,8 +69,8 @@ byte; the computer turns a bad status into ERROR 8, and status FF into ERROR 1.
 
 The manual also gives ERROR 7 for "an illegal format specifier in a USING statement". The ROM checks the mask
 when the `USING` statement runs and reports a bad mask as **ERROR 1**: a character other than `#`, `&`, `^`
-and `.`, or the characters in an order that does not form a field [ROM:pc1403/extrom09.bin@52C4]
-[ROM:pc1403/extrom09.bin@515A]<sup>[v11](PC-1403-BASIC-Reference.md#v11)</sup>. ERROR 7 is left for a value that does not fit a valid mask:
+and `.`, or the characters in an order that does not form a field [ROM 09:52C4](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK09.asm#L3746)
+[ROM 09:515A](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK09.asm#L3451)<sup>[v11](PC-1403-BASIC-Reference.md#v11)</sup>. ERROR 7 is left for a value that does not fit a valid mask:
 
 ```
 10 USING "####"

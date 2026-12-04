@@ -425,9 +425,9 @@ tables in ROM bank 08: the main table (97 keywords, one-byte tokens 80–E5) and
 keywords) whose tokens are stored behind the prefix `EF`. The rows below are in the ROM's table order:
 first the main table, then the second one. The order decides the abbreviations.
 
-Sources: names, codes and order from the keyword tables [ROM:pc1403/extrom08.bin@446E] and
-[ROM:pc1403/extrom08.bin@485A] (PC-1403-Ref, `PC-140x/PC-140x-BASIC.md` § Keyword tables and
-abbreviations); the `EF` prefix from the tokenizer [ROM:pc1403/extrom08.bin@6F9B]; codes cross-checked
+Sources: names, codes and order from the keyword tables [ROM 08:446E](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L1226) and
+[ROM 08:485A](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L1405) (PC-1403-Ref, `PC-140x/PC-140x-BASIC.md` § Keyword tables and
+abbreviations); the `EF` prefix from the tokenizer [ROM 08:6F9B](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L10625); codes cross-checked
 against PC-1403-Ref `Shared/data/tokens-new.csv` and `tokens-new-ef.csv` (no difference); the
 PC-1403-only words from those files; every abbreviation and every shorter prefix typed in the Calc-U-1403
 emulator on a PC-1403H (194 prefixes, each followed by a dot, read back with `LIST`), and the stored bytes
@@ -435,7 +435,7 @@ of `REN.:P.:X.:MD.` read with `PEEK` (`EF A8`, `DE`, `EF A1`, `80`).
 
 114 keywords.
 
-* **Abbreviations:** the tokenizer [ROM:pc1403/extrom08.bin@6E0E] looks up the first letter in a
+* **Abbreviations:** the tokenizer [ROM 08:6E0E](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L10286) looks up the first letter in a
   per-letter index, then tries the entries of that letter in table order, the main table first and the
   second table only when no main entry matches. A dot takes the first entry whose name starts with the
   letters typed so far. So `D.` is `DIM`, `DE.` is `DEGREE` (not `DEG` or `DELETE`), `CO.` is `CONT`,
@@ -446,15 +446,15 @@ of `REN.:P.:X.:MD.` read with `PEEK` (`EF A8`, `DE`, `EF A1`, `80`).
   spaces inside a keyword are skipped. `TOTAL` is stored as `TO` + `TAL`, `P R I N T` as `PRINT`, and
   `AS N` as `ASN`.
 * **Kind:** the length byte's high nibble does not give the kind (`COS` and `SIN` differ there). The
-  statement dispatcher [ROM:pc1403/extrom08.bin@668B] takes main tokens 80–AF and `EF` tokens 80–A7 as
+  statement dispatcher [ROM 08:668B](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L8724) takes main tokens 80–AF and `EF` tokens 80–A7 as
   expression words, the rest as statements. Of the statements, the ones whose handler is 0D77 (ERROR 1
   when they start a statement: `TO`, `STEP`, `THEN`, `OUTPUT`, `APPEND`, `AS`) are modifiers. Of the
   expression words, `AND`, `OR`, `NOT` and `ROT` are operators by the operation manual's operator table,
   `XOR` by its name; the others are functions.
 * **PC-1403 only:** not in the PC-1401/1402 ROM.
 * **`OPEN`, `CLOSE`, `SAVE`, `LOAD`:** the commands of the CE-140F disk drive (the PC-1460's serial-port
-  versions are in the ROM, but no keyword reaches them) [ROM:pc1403/extrom0a.bin@7B12]
-  [ROM:pc1403/extrom0a.bin@7BF8] [ROM:pc1403/extrom0a.bin@729B] [ROM:pc1403/extrom0a.bin@6E41]. Schulze
+  versions are in the ROM, but no keyword reaches them) [ROM 0A:7B12](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L12501)
+  [ROM 0A:7BF8](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L12662) [ROM 0A:729B](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L10880) [ROM 0A:6E41](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L10079). Schulze
   (*PC-1403/PC-1404 System- und Programmbuch*, printed page 228) writes that most of them are blocked with
   error messages: that is what they do without a drive. In the emulator `OPEN`, `SAVE` and `LOAD` typed
   alone give ERROR 1 and `LOAD "A"` ERROR 8 (no drive), but `CLOSE` and `SAVE "A"` end without an error.
