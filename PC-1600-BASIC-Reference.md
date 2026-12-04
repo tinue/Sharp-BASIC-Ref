@@ -1945,6 +1945,9 @@ GPRINT "102812F0122810"
 #### SORGN
 - **Format:** `SORGN` — **Abbr.** `SO.` — **See also:** LLINE, GLCURSOR
 - **Purpose:** Make the current pen position the graphics origin `(0,0)`. Default origin: X left home, Y the current paper position.
+- **Remarks:** `SORGN` moves only the coordinates. The carriage stops (X 0–960 from the left) and the `PAPER` window in Y stay where they are, so after `SORGN` at X = 40 the pen can draw from X = −40 to 920.
+
+![CE-1600P paper with the drawable band X 0–960; GRAPH puts the origin at the left stop; GLCURSOR (40,40), SORGN, then a triangle drawn from the new origin](images/ce1600p-sorgn.svg)
 
 #### SQR
 - **Format:** `SQR(<X>)` — **Abbr.** `SQ.`

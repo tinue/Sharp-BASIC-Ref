@@ -1334,7 +1334,7 @@ Switches the CE-150 to TEXT mode for character printing. TEXT mode divides the p
 - **Syntax**: `GRAPH`
 - **Abbreviation**: GRAP.
 
-Switches the CE-150 to GRAPH mode for X-Y plotting. Moves the pen to the far left side of the paper. The pen coordinate origin is wherever `SORGN` was last set.
+Switches the CE-150 to GRAPH mode for X-Y plotting. Moves the pen to the far left side of the paper and makes that point the origin (0,0); `TEXT` does the same. `SORGN` then moves the origin elsewhere.
 
 ---
 
@@ -1695,7 +1695,11 @@ Used with `CSAVE-1` and `CLOAD-1` operations.
 
 ## CE-150 — Coordinate System for GRAPH Mode
 
-- The origin (0,0) is set by `SORGN` at the current pen position.
+- `GRAPH` puts the origin (0,0) at the left edge, at the current paper position. `SORGN` moves it to the current pen position.
+- `SORGN` moves only the coordinates, not the paper edges. After `SORGN` at X = 100 the pen can draw from X = −100 to 116.
+
+![CE-150 paper with the drawable band X 0–216; GRAPH puts the origin at the left edge; a pen-up move to (100,100), SORGN there, and a 10×10 box drawn at the new origin](images/ce150-sorgn.svg)
+
 - X axis is horizontal (positive = right).
 - Y axis is vertical (positive = up).
 - Valid range: -2048 to +2047 for both X and Y (`ERROR 70` outside this; it is a coordinate range check, not the paper edge).

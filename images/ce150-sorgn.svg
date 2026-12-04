@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="645" height="431" viewBox="0 0 645 431" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect width="645" height="431" fill="#ffffff"/>
+<text x="322.5" y="20" text-anchor="middle" font-weight="bold" fill="#222">CE-150: GRAPH, then SORGN at (100,100)</text>
+<rect x="40" y="35" width="565.8947368421052" height="331.0" fill="#fbf8ef" stroke="#c9c2a8"/>
+<rect x="106.94736842105263" y="35" width="432.0" height="331.0" fill="#eef3fa" stroke="#9fb3cf" stroke-dasharray="4 3"/>
+<text x="110.94736842105263" y="48" fill="#4a6a96" font-size="11">pen can draw: X = 0 … 216 from the left stop</text>
+<circle cx="106.94736842105263" cy="336.0" r="4" fill="#888"/>
+<text x="113.94736842105263" y="352.0" fill="#555">GRAPH: pen at the left stop, origin (0,0)</text>
+<line x1="106.94736842105263" y1="336.0" x2="306.9473684210526" y2="136.0" stroke="#888" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<line x1="306.9473684210526" y1="136.0" x2="356.9473684210526" y2="136.0" stroke="#b3261e" stroke-width="1" marker-end="url(#a)"/>
+<line x1="306.9473684210526" y1="136.0" x2="306.9473684210526" y2="86.0" stroke="#b3261e" stroke-width="1" marker-end="url(#a)"/>
+<text x="359.9473684210526" y="140.0" fill="#b3261e">X</text><text x="302.9473684210526" y="81.0" fill="#b3261e">Y</text>
+<polyline points="306.9473684210526,136.0 326.9473684210526,136.0 326.9473684210526,116.0 306.9473684210526,116.0 306.9473684210526,136.0" fill="none" stroke="#1f3b73" stroke-width="2"/>
+<circle cx="306.9473684210526" cy="136.0" r="4" fill="#b3261e"/>
+<text x="314.9473684210526" y="154.0" fill="#b3261e">SORGN: new origin (0,0)</text>
+<text x="374.9473684210526" y="111.0" fill="#1f3b73">LINE (0,0)-(10,10),0,0,B</text>
+<text x="40" y="386.0" fill="#333">SORGN moves the coordinates, not the paper edges: the pen can now draw from X = −100 to 116.</text>
+<text x="40" y="403.0" fill="#333">Outside that range the pen waits at the edge, but the counters keep counting.</text>
+</svg>

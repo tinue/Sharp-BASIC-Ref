@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="737" height="268" viewBox="0 0 737 268" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+<rect width="737" height="268" fill="#ffffff"/>
+<text x="368.5" y="20" text-anchor="middle" font-weight="bold" fill="#222">CE-1600P: GRAPH, GLCURSOR (40,40), SORGN</text>
+<rect x="40" y="35" width="657.8526315789475" height="168.0" fill="#fbf8ef" stroke="#c9c2a8"/>
+<rect x="71.32631578947368" y="35" width="595.2" height="168.0" fill="#eef3fa" stroke="#9fb3cf" stroke-dasharray="4 3"/>
+<text x="75.32631578947368" y="48" fill="#4a6a96" font-size="11">pen can draw: X = 0 … 960 from the left stop</text>
+<circle cx="71.32631578947368" cy="173.0" r="4" fill="#888"/>
+<text x="78.32631578947368" y="189.0" fill="#555">GRAPH: pen at the left stop, origin (0,0)</text>
+<line x1="71.32631578947368" y1="173.0" x2="96.12631578947368" y2="148.2" stroke="#888" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<line x1="96.12631578947368" y1="148.2" x2="181.12631578947367" y2="148.2" stroke="#b3261e" stroke-width="1" marker-end="url(#a)"/>
+<line x1="96.12631578947368" y1="148.2" x2="96.12631578947368" y2="63.19999999999999" stroke="#b3261e" stroke-width="1" marker-end="url(#a)"/>
+<text x="184.12631578947367" y="152.2" fill="#b3261e">X</text><text x="92.12631578947368" y="58.19999999999999" fill="#b3261e">Y</text>
+<polyline points="96.12631578947368,148.2 158.12631578947367,148.2 96.12631578947368,86.2 96.12631578947368,148.2" fill="none" stroke="#1f3b73" stroke-width="2"/>
+<circle cx="96.12631578947368" cy="148.2" r="4" fill="#b3261e"/>
+<text x="104.12631578947368" y="166.2" fill="#b3261e">SORGN: new origin (0,0)</text>
+<text x="199.12631578947367" y="105.69999999999999" fill="#1f3b73">LLINE -(100,0)-(0,100)-(0,0)</text>
+<text x="40" y="223.0" fill="#333">SORGN moves the coordinates, not the carriage stops: the pen can now draw from X = −40 to 920.</text>
+<text x="40" y="240.0" fill="#333">The PAPER window in Y is not moved by SORGN either.</text>
+</svg>
