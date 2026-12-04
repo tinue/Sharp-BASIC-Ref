@@ -452,12 +452,16 @@ of `REN.:P.:X.:MD.` read with `PEEK` (`EF A8`, `DE`, `EF A1`, `80`).
   expression words, `AND`, `OR`, `NOT` and `ROT` are operators by the operation manual's operator table,
   `XOR` by its name; the others are functions.
 * **PC-1403 only:** not in the PC-1401/1402 ROM.
-* **`OPEN`, `CLOSE`, `SAVE`, `LOAD`:** serial-port words of the PC-1460. Schulze (*PC-1403/PC-1404
-  System- und Programmbuch*, printed page 228) writes that most of them are blocked with error messages
-  on the PC-1403. In the emulator `OPEN`, `SAVE` and `LOAD` typed alone give ERROR 1 and `LOAD "A"`
-  ERROR 8, but `CLOSE` and `SAVE "A"` end without an error.
-* **Second table:** only `DELETE` and `RENUM` are in the operation manual. The others are undocumented
-  and unverified on the machine.
+* **`OPEN`, `CLOSE`, `SAVE`, `LOAD`:** the commands of the CE-140F disk drive (the PC-1460's serial-port
+  versions are in the ROM, but no keyword reaches them) [ROM:pc1403/extrom0a.bin@7B12]
+  [ROM:pc1403/extrom0a.bin@7BF8] [ROM:pc1403/extrom0a.bin@729B] [ROM:pc1403/extrom0a.bin@6E41]. Schulze
+  (*PC-1403/PC-1404 System- und Programmbuch*, printed page 228) writes that most of them are blocked with
+  error messages: that is what they do without a drive. In the emulator `OPEN`, `SAVE` and `LOAD` typed
+  alone give ERROR 1 and `LOAD "A"` ERROR 8 (no drive), but `CLOSE` and `SAVE "A"` end without an error.
+* **Second table:** only `DELETE` and `RENUM` are in the operation manual. `XOR` is an operator; the other
+  words are CE-140F disk commands and functions, read from the ROM and not yet run with a drive.
+
+Each keyword is described in the [PC-1403 BASIC Reference](PC-1403-BASIC-Reference.md#command-dictionary).
 
 | Keyword | Abbrev | Code | Kind | Notes |
 |---------|--------|------|------|-------|
@@ -478,7 +482,7 @@ of `REN.:P.:X.:MD.` read with `PEEK` (`EF A8`, `DE`, `EF A1`, `80`).
 | `CSAVE` | `CS` | B6 | Statement |  |
 | `COS` |  | 96 | Function | `CO.` is `CONT` |
 | `CHR$` | `CH` | A8 | Function |  |
-| `CLOSE` | `CLOS` | BC | Statement | PC-1403 only; blocked with errors |
+| `CLOSE` | `CLOS` | BC | Statement | PC-1403 only; CE-140F disk |
 | `CUR` | `CU` | 89 | Function |  |
 | `CALL` | `CA` | CC | Statement |  |
 | `CHAIN` | `CHA` | E5 | Statement | PC-1403 only |
@@ -508,7 +512,7 @@ of `REN.:P.:X.:MD.` read with `PEEK` (`EF A8`, `DE`, `EF A1`, `80`).
 | `LPRINT` | `LP` | E2 | Statement |  |
 | `LOG` | `LO` | 92 | Function |  |
 | `LN` |  | 91 | Function |  |
-| `LOAD` | `LOA` | BE | Statement | PC-1403 only; blocked with errors |
+| `LOAD` | `LOA` | BE | Statement | PC-1403 only; CE-140F disk |
 | `LET` | `LE` | D6 | Statement |  |
 | `LEN` |  | A6 | Function |  |
 | `LEFT$` | `LEF` | AB | Function |  |
@@ -520,7 +524,7 @@ of `REN.:P.:X.:MD.` read with `PEEK` (`EF A8`, `DE`, `EF A1`, `80`).
 | `NOT` | `NO` | A3 | Operator |  |
 | `NEW` |  | B1 | Statement |  |
 | `ON` | `O` | D3 | Statement |  |
-| `OPEN` | `OP` | BB | Statement | PC-1403 only; blocked with errors |
+| `OPEN` | `OP` | BB | Statement | PC-1403 only; CE-140F disk |
 | `OR` |  | A2 | Operator |  |
 | `PRINT` | `P` | DE | Statement |  |
 | `PASS` | `PA` | B3 | Statement |  |
@@ -546,7 +550,7 @@ of `REN.:P.:X.:MD.` read with `PEEK` (`EF A8`, `DE`, `EF A1`, `80`).
 | `SIN` | `SI` | 95 | Function |  |
 | `SGN` | `SG` | 9A | Function |  |
 | `STR$` | `STR` | A9 | Function |  |
-| `SAVE` | `SA` | BD | Statement | PC-1403 only; blocked with errors |
+| `SAVE` | `SA` | BD | Statement | PC-1403 only; CE-140F disk |
 | `STEP` | `STE` | D1 | Modifier |  |
 | `SQU` |  | 88 | Function |  |
 | `THEN` | `T` | D2 | Modifier |  |
@@ -558,20 +562,20 @@ of `REN.:P.:X.:MD.` read with `PEEK` (`EF A8`, `DE`, `EF A1`, `80`).
 | `USING` | `U` | CA | Statement |  |
 | `VAL` | `V` | A5 | Function |  |
 | `WAIT` | `W` | C5 | Statement |  |
-| `APPEND` | `AP` | EFE1 | Modifier | PC-1403 only; undocumented (unverified) |
-| `AS` |  | EFE2 | Modifier | PC-1403 only; undocumented (unverified); `AS.` is `ASN`, and `AS N` with a space is `ASN` too |
-| `COPY` | `COP` | EFB6 | Statement | PC-1403 only; undocumented (unverified) |
-| `DSKF` | `DS` | EF81 | Function | PC-1403 only; undocumented (unverified) |
+| `APPEND` | `AP` | EFE1 | Modifier | PC-1403 only; part of `OPEN` |
+| `AS` |  | EFE2 | Modifier | PC-1403 only; part of `OPEN` and `NAME`; `AS.` is `ASN`, and `AS N` with a space is `ASN` too |
+| `COPY` | `COP` | EFB6 | Statement | PC-1403 only; CE-140F disk |
+| `DSKF` | `DS` | EF81 | Function | PC-1403 only; CE-140F disk |
 | `DELETE` | `DEL` | EFA9 | Statement | PC-1403 only; `DE.` is `DEGREE` |
-| `EOF` | `EO` | EF80 | Function | PC-1403 only; undocumented (unverified) |
-| `FILES` | `FI` | EFB0 | Statement | PC-1403 only; undocumented (unverified) |
-| `INIT` | `INI` | EFB2 | Statement | PC-1403 only; undocumented (unverified) |
-| `KILL` | `K` | EFB3 | Statement | PC-1403 only; undocumented (unverified) |
-| `LOF` |  | EF82 | Function | PC-1403 only; undocumented (unverified) |
-| `LOC` |  | EF83 | Function | PC-1403 only; undocumented (unverified) |
-| `LFILES` | `LF` | EFB1 | Statement | PC-1403 only; undocumented (unverified) |
-| `NAME` | `NA` | EFB4 | Statement | PC-1403 only; undocumented (unverified) |
-| `OUTPUT` | `OU` | EFE0 | Modifier | PC-1403 only; undocumented (unverified) |
+| `EOF` | `EO` | EF80 | Function | PC-1403 only; CE-140F disk |
+| `FILES` | `FI` | EFB0 | Statement | PC-1403 only; CE-140F disk |
+| `INIT` | `INI` | EFB2 | Statement | PC-1403 only; CE-140F disk |
+| `KILL` | `K` | EFB3 | Statement | PC-1403 only; CE-140F disk |
+| `LOF` |  | EF82 | Function | PC-1403 only; CE-140F disk |
+| `LOC` |  | EF83 | Function | PC-1403 only; CE-140F disk |
+| `LFILES` | `LF` | EFB1 | Statement | PC-1403 only; CE-140F disk |
+| `NAME` | `NA` | EFB4 | Statement | PC-1403 only; CE-140F disk |
+| `OUTPUT` | `OU` | EFE0 | Modifier | PC-1403 only; part of `OPEN` |
 | `RENUM` | `REN` | EFA8 | Statement | PC-1403 only; `RE.` is `RETURN` |
-| `SET` | `SE` | EFB5 | Statement | PC-1403 only; undocumented (unverified) |
-| `XOR` | `X` | EFA1 | Operator | PC-1403 only; undocumented (unverified); `5 XOR 3` gives 6 in the emulator |
+| `SET` | `SE` | EFB5 | Statement | PC-1403 only; CE-140F disk |
+| `XOR` | `X` | EFA1 | Operator | PC-1403 only; `5 XOR 3` gives 6 in the emulator |
