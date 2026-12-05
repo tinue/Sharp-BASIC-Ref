@@ -2,11 +2,12 @@
 
 → [README](README.md) · [PC-1500 Command Index](PC-1500-Command-Index.md) · [PC-1600 Command Index](PC-1600-Command-Index.md)
 
-Every BASIC keyword of the Sharp PC-1500 (with CE-150 and CE-158), PC-1600 and PC-1403/1403H, with
+Every BASIC keyword of the Sharp PC-1500 (with CE-150 and CE-158), PC-1600, PC-1403/1403H and PC-1401/1402, with
 its keyboard abbreviation and the token code the ROM stores in a program line. The PC-1500 and PC-1600
 store every keyword as two code bytes, high byte first: `PRINT` is `F0 97`. The PC-1403 stores most
 keywords as one byte (`PRINT` is `DE`) and the keywords of its second table as two bytes, the prefix
-`EF` first (`RENUM` is `EF A8`).
+`EF` first (`RENUM` is `EF A8`). The PC-1401 and PC-1402 store every keyword as one byte, with the
+PC-1403's codes.
 
 **Abbreviation:** the shortest prefix the ROM accepts when it is followed by a dot (`P.` for
 `PRINT`). An empty cell means the keyword has no shorter form.
@@ -32,9 +33,7 @@ checks these rules and fails with the line number when one is broken:
 
 To add a BASIC dialect, add a table and a row in the Sets table.
 
-`sde` does not read 2-digit codes yet: its parser (`build/keywords.rs`) requires 4. It pins this file
-as a submodule, so the `Pc1403` table takes effect there only once `sde` reads 2-digit codes and moves
-its pin.
+`sde` pins this file as a submodule: a change takes effect there when `sde` moves its pin.
 
 ## Sets
 
@@ -43,6 +42,7 @@ its pin.
 | `PC1500_SET` | `Pc1500`, `Ce150`, `Ce158` |
 | `PC1600_SET` | `Ce150`, `Ce158`, `Pc1600` |
 | `PC1403_SET` | `Pc1403` |
+| `PC1401_SET` | `Pc1401` |
 
 ## Table `Pc1500`: PC-1500 core BASIC
 
@@ -579,3 +579,113 @@ Each keyword is described in the [PC-1403 BASIC Reference](PC-1403-BASIC-Referen
 | `RENUM` | `REN` | EFA8 | Statement | PC-1403 only; `RE.` is `RETURN` |
 | `SET` | `SE` | EFB5 | Statement | PC-1403 only; CE-140F disk |
 | `XOR` | `X` | EFA1 | Operator | PC-1403 only; `5 XOR 3` gives 6 in the emulator |
+
+## Table `Pc1401`: PC-1401 and PC-1402 BASIC
+
+The built-in BASIC of the PC-1401 and PC-1402 (the later ROM; both use the same ROMs). Its keyword table
+holds 90 keywords, one-byte tokens 81–E4, in the PC-1403's order and with its codes: it is the PC-1403's
+main table without `MDF`, `MERGE`, `OPEN`, `CLOSE`, `SAVE`, `LOAD` and `CHAIN`, and there is no second
+table (no `EF` tokens). The rules of the PC-1403's table (abbreviations, no longest match, kinds) hold
+here too; the abbreviations come out the same.
+
+Sources: names, codes and order from the keyword table at AA91–AD40 of the BASIC ROM
+([`dumps/pc1401/sc613256.d30`](https://github.com/tinue/PC-1403-ROM/tree/main/dumps/pc1401), offset 2A91), compared with the PC-1403's
+table entry by entry; every prefix of every keyword with a dot (150) typed in the Calc-U-1403 emulator
+on a PC-1401 and read back with `LIST`.
+
+90 keywords.
+
+Each keyword is described in the [PC-1403 BASIC Reference](PC-1403-BASIC-Reference.md#command-dictionary).
+
+| Keyword | Abbrev | Code | Kind | Notes |
+|---------|--------|------|------|-------|
+| `AREAD` | `A` | E1 | Statement |  |
+| `AND` | `AN` | A1 | Operator |  |
+| `ABS` | `AB` | 99 | Function |  |
+| `ATN` | `AT` | 9F | Function |  |
+| `ASN` | `AS` | 9D | Function |  |
+| `ACS` | `AC` | 9E | Function |  |
+| `ASC` |  | A4 | Function |  |
+| `AHS` | `AH` | 8D | Function |  |
+| `AHC` |  | 8E | Function |  |
+| `AHT` |  | 8F | Function |  |
+| `BEEP` | `B` | C4 | Statement |  |
+| `CONT` | `C` | B2 | Statement |  |
+| `CLEAR` | `CL` | C9 | Statement |  |
+| `CLOAD` | `CLO` | B7 | Statement |  |
+| `CSAVE` | `CS` | B6 | Statement |  |
+| `COS` |  | 96 | Function | `CO.` is `CONT` |
+| `CHR$` | `CH` | A8 | Function |  |
+| `CUR` | `CU` | 89 | Function |  |
+| `CALL` | `CA` | CC | Statement |  |
+| `DIM` | `D` | CB | Statement |  |
+| `DEGREE` | `DE` | C1 | Statement |  |
+| `DEG` |  | 9B | Function | `DE.` is `DEGREE` |
+| `DMS` | `DM` | 9C | Function |  |
+| `DECI` | `DEC` | 84 | Function |  |
+| `DATA` | `DA` | DC | Statement |  |
+| `END` | `E` | D8 | Statement |  |
+| `EXP` | `EX` | 93 | Function |  |
+| `FOR` | `F` | D5 | Statement |  |
+| `FACT` | `FA` | 90 | Function |  |
+| `GOTO` | `G` | C6 | Statement |  |
+| `GOSUB` | `GOS` | E0 | Statement |  |
+| `GRAD` | `GR` | C3 | Statement |  |
+| `HEX` | `H` | 85 | Function |  |
+| `HSN` | `HS` | 8A | Function |  |
+| `HCS` | `HC` | 8B | Function |  |
+| `HTN` | `HT` | 8C | Function |  |
+| `INPUT` | `I` | DF | Statement |  |
+| `IF` |  | D4 | Statement |  |
+| `INT` |  | 98 | Function |  |
+| `INKEY$` | `INK` | AD | Function |  |
+| `LIST` | `L` | B4 | Statement |  |
+| `LLIST` | `LL` | B5 | Statement |  |
+| `LPRINT` | `LP` | E2 | Statement |  |
+| `LOG` | `LO` | 92 | Function |  |
+| `LN` |  | 91 | Function |  |
+| `LET` | `LE` | D6 | Statement |  |
+| `LEN` |  | A6 | Function |  |
+| `LEFT$` | `LEF` | AB | Function |  |
+| `MEM` | `M` | AF | Function |  |
+| `MID$` | `MI` | AA | Function |  |
+| `NEXT` | `N` | D9 | Statement |  |
+| `NOT` | `NO` | A3 | Operator |  |
+| `NEW` |  | B1 | Statement |  |
+| `ON` | `O` | D3 | Statement |  |
+| `OR` |  | A2 | Operator |  |
+| `PRINT` | `P` | DE | Statement |  |
+| `PASS` | `PA` | B3 | Statement |  |
+| `PI` |  | AE | Function |  |
+| `POL` | `PO` | 82 | Function |  |
+| `PEEK` | `PE` | A7 | Function |  |
+| `POKE` | `POK` | CD | Statement |  |
+| `PAUSE` | `PAU` | DD | Statement |  |
+| `RUN` | `R` | B0 | Statement |  |
+| `RETURN` | `RE` | E3 | Statement |  |
+| `READ` | `REA` | DB | Statement |  |
+| `RESTORE` | `RES` | E4 | Statement |  |
+| `RND` | `RN` | A0 | Function |  |
+| `RANDOM` | `RA` | C0 | Statement |  |
+| `RIGHT$` | `RI` | AC | Function |  |
+| `RADIAN` | `RAD` | C2 | Statement |  |
+| `REM` |  | D7 | Statement |  |
+| `REC` |  | 81 | Function |  |
+| `ROT` | `RO` | 83 | Operator | binary: `x ROT n` is the n-th root of x |
+| `RCP` | `RC` | 87 | Function |  |
+| `STOP` | `S` | DA | Statement |  |
+| `SQR` | `SQ` | 94 | Function |  |
+| `SIN` | `SI` | 95 | Function |  |
+| `SGN` | `SG` | 9A | Function |  |
+| `STR$` | `STR` | A9 | Function |  |
+| `STEP` | `STE` | D1 | Modifier |  |
+| `SQU` |  | 88 | Function |  |
+| `THEN` | `T` | D2 | Modifier |  |
+| `TAN` | `TA` | 97 | Function |  |
+| `TRON` | `TR` | C7 | Statement |  |
+| `TROFF` | `TROF` | C8 | Statement |  |
+| `TO` |  | D0 | Modifier |  |
+| `TEN` | `TE` | 86 | Function |  |
+| `USING` | `U` | CA | Statement |  |
+| `VAL` | `V` | A5 | Function |  |
+| `WAIT` | `W` | C5 | Statement |  |
