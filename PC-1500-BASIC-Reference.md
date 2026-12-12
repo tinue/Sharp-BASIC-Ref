@@ -874,7 +874,7 @@ STR$(3.14)    : REM "3.14"
 - **Syntax**: `SPACE$(n)`
 - **Abbreviation**: none
 
-Returns a string of `n` space characters. `n` must be 0–80.
+Returns a string of `n` space characters. `n` must be 0–32, otherwise **ERROR 25**.
 
 ```
 PRINT "NAME:" ; SPACE$(5) ; "AGE"
@@ -1539,7 +1539,7 @@ Draws a line from (X1,Y1) to (X2,Y2). All coordinates must be in the range -2048
 
 Omitted parameters use the previous values.
 
-The multi-point form connects up to 6 points. **ERROR 74** if more than 6 points are specified.
+The multi-point form draws up to 6 segments: 7 points with a start point, 6 without one. **ERROR 74** at the 7th segment.
 
 **ERROR 70** if any coordinate is out of range.
 

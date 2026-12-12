@@ -23,7 +23,7 @@ Errors 70–80 require the **CE-150** printer/plotter interface.
 | **8** | `DIM` specifies more than two dimensions |
 | **9** | Array subscript exceeds the size declared in `DIM` |
 | **10** | Out of memory — no space to create additional variables |
-| **11** | `GOTO`, `GOSUB`, or `RUN` specifies a line number or label that does not exist; or non-existent label in `LLIST` (CE-150) |
+| **11** | `GOTO`, `GOSUB`, or `RUN` specifies a line number or label that does not exist; or non-existent label in `LLIST` (CE-150); or `DEF`+key pressed but no labelled program matches |
 | **12** | Invalid `USING` format string |
 | **13** | Program exceeds memory capacity, or Reserve key storage is full |
 | **14** | `FOR`-`NEXT` loops nested too deeply, or expression parser buffer overflow |
@@ -36,8 +36,9 @@ Errors 70–80 require the **CE-150** printer/plotter interface.
 | **21** | A variable is required but a literal was given — e.g. `FOR 1 = 0 TO 10` |
 | **22** | No memory available to load a cassette file |
 | **23** | Invalid `TIME` value — e.g. month 13, hour 25 |
+| **25** | (1) `NEW` address below the program area's start, above the RAM, or not 0 with a program module present; (2) `SPACE$(n)` with n above 32 (CE-158) |
 | **26** | Command not valid in the current mode — e.g. `NEW` entered in RUN mode |
-| **27** | `DEF`+key pressed but no labelled program matches, or CE-150 not connected when required; also caused by active SETDEV assignment during CE-150 `TAB` (CE-158) |
+| **27** | CE-150 not connected when required; also caused by active SETDEV assignment during CE-150 `TAB` (CE-158) |
 | **28** | BASIC keyword or function token embedded inside a string literal, or `INPUT`/`AREAD` used with wrong variable type |
 | **30** | Line number entered exceeds 65279 |
 | **32** | `INPUT` attempted while the graphic cursor is at columns 152–155 (prompt cannot be displayed) |
@@ -80,7 +81,7 @@ Errors 70–80 require the **CE-150** printer/plotter interface.
 | **71** | Paper would back up more than 10.24 cm in TEXT mode |
 | **72** | Invalid `TAB` value for the current `CSIZE` setting |
 | **73** | Command used in the wrong printer mode (e.g. a GRAPH command in TEXT mode or vice versa) |
-| **74** | Too many coordinate pairs in a `LINE` or `RLINE` command (maximum 6 points) |
+| **74** | Too many coordinate pairs in a `LINE` or `RLINE` command (maximum 6 segments) |
 | **76** | `LPRINT` numeric value too wide to fit on one line at the current `CSIZE` |
 | **78** | Pen is being changed, or CE-150 battery is low |
 | **79** | Color signal error |
