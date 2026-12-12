@@ -168,10 +168,10 @@ even looks at the file name.
   `OPEN … AS #3` gives 153, not 150: error 150 is about how many files are open at once, not which
   `#n` you use.
 
-*Source: [NEW ROM bank 3b](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm). `OPEN` ([667DH](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L7217)) calls `FREEFCB` ([77BFH](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L10305)),
-error set at [6683H](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L7220); `MAXFILES` ([6618H](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L7122)): out of memory at [664FH](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L7162),
-`FOR` check at [6636H](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L7141) / [6662H](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L7175), n > 15 at [6629H](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L7132), file open at [6632H](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L7139);
-`OPEN` file number check at [672EH](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L7316).*
+*Source: [NEW ROM bank 3b](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm). `OPEN` ([667DH](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L7464)) calls `FREEFCB` ([77BFH](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L10587)),
+error set at [6683H](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L7467); `MAXFILES` ([6618H](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L7369)): out of memory at [664FH](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L7409),
+`FOR` check at [6636H](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L7388) / [6662H](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L7422), n > 15 at [6629H](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L7379), file open at [6632H](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L7386);
+`OPEN` file number check at [672EH](https://github.com/tinue/PC-1600-ROM/blob/main/disasm/new/PC1600-P1-B3B.asm#L7567).*
 
 [↑ back to File errors](#file-errors)
 
