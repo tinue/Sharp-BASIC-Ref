@@ -1,6 +1,6 @@
 # Sharp BASIC Keyword Tokens
 
-→ [README](README.md) · [PC-1500 Command Index](PC-1500-Command-Index.md) · [PC-1600 Command Index](PC-1600-Command-Index.md) · [PC-1403 Command Index](PC-1403-Command-Index.md) · [PC-1421 Command Index](PC-1421-Command-Index.md)
+→ [README](README.md) · [PC-1500 Command Index](PC-1500-Command-Index.md) · [PC-1600 Command Index](PC-1600-Command-Index.md) · [PC-1403 Command Index](PC-1403-Command-Index.md) · [PC-1401/1402/1421 Command Index](PC-1401-Command-Index.md)
 
 Every BASIC keyword of the Sharp PC-1500 (with CE-150 and CE-158), PC-1600, PC-1403/1403H, PC-1401/1402 and
 PC-1421, with its keyboard abbreviation and the token code the ROM stores in a program line. The PC-1500 and PC-1600
@@ -596,7 +596,7 @@ on a PC-1401 and read back with `LIST`.
 
 90 keywords.
 
-Each keyword is described in the [PC-1403 BASIC Reference](PC-1403-BASIC-Reference.md#command-dictionary).
+Each keyword is described in the [PC-1401/1402/1421 BASIC Reference](PC-1401-BASIC-Reference.md#command-dictionary).
 
 | Keyword | Abbrev | Code | Kind | Notes |
 |---------|--------|------|------|-------|
@@ -712,6 +712,7 @@ manual.
   has no abbreviation here, because `SI.` is `SINTE`.
 * **A point behind SIN or INT:** `SINTE` and `INTE` stand before `SIN` and `INT` in the table, so the point counts
   as an abbreviation dot even when a number was meant: `SIN .5` is stored as `SINTE 5` and `INT .7` as `INTE 7`.
+  `INT E`, with the variable `E`, is stored as `INTE` too; write `INT (E)`.
   Type `SIN 0.5`.
 * **No longest match** and **blanks inside keywords** as on the PC-1403: `TOTAL` is stored as `TO` + `TAL`. The new
   short words make this more frequent: `AMU` is stored as `A` + `MU`.
@@ -727,7 +728,7 @@ manual.
   an expression. They can also be assigned to, as in `PV=1000`. `FIN` is a modifier: it is accepted only behind
   `ERASE`.
 
-The keywords are described in the [PC-1421 BASIC Reference](PC-1421-BASIC-Reference.md#command-dictionary).
+The keywords are described in the [PC-1401/1402/1421 BASIC Reference](PC-1401-BASIC-Reference.md#command-dictionary).
 
 | Keyword | Abbrev | Code | Kind | Notes |
 |---------|--------|------|------|-------|

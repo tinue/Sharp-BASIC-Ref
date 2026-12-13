@@ -1432,4 +1432,5 @@ address calls it after loading when it is not zero.
 - [PC-1403-ROM](https://github.com/tinue/PC-1403-ROM): the PC-1403 ROM dumps and their commented disassembly.
 - [PC-1403-Ref](https://github.com/tinue/PC-1403-Ref): hardware and firmware reference for the SC61860 pocket
   computers (memory maps, system RAM, ROM routines, tape and 11-pin formats).
+- [PC-1401/1402/1421 BASIC Reference](PC-1401-BASIC-Reference.md): the sister machines with a 16-character display.
 - [PC-1500 BASIC Reference](PC-1500-BASIC-Reference.md) · [PC-1600 BASIC Reference](PC-1600-BASIC-Reference.md)

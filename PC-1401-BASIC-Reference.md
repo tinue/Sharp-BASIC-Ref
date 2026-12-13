@@ -1,27 +1,35 @@
-# Sharp PC-1421 BASIC Reference
+# Sharp PC-1401/1402/1421 BASIC Reference
 
-→ [README](README.md) · [Command Index](PC-1421-Command-Index.md) · [Error Code Reference](PC-1421-Error-Codes.md) · [Keyword Tokens](Keyword-Tokens.md#table-pc1421-pc-1421-basic)
+→ [README](README.md) · [Command Index](PC-1401-Command-Index.md) · [Error Code Reference](PC-1401-Error-Codes.md) · Keyword Tokens: [PC-1401/1402](Keyword-Tokens.md#table-pc1401-pc-1401-and-pc-1402-basic), [PC-1421](Keyword-Tokens.md#table-pc1421-pc-1421-basic)
 
-> **Sources:** the PC-1421/EL-5510 Instruction Manual (chapters 1 to 10 and the appendices) and the PC-1421's ROM.
-> Where the ROM and the manual disagree, this reference follows the ROM. An address such as ([ROM A391](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L8529)) is an address in
-> that ROM: 0000–1FFF the CPU ROM, 8000–FFFF the BASIC ROM; the dumps are in
-> [PC-1403-ROM](https://github.com/tinue/PC-1403-ROM/tree/main/dumps/pc1421). The examples and the results shown were run
-> on that ROM in the Calc-U-1403 emulator.
-> The financial keys of CAL mode are not covered.
+> **Sources:** the PC-1401/1402 and the PC-1421/EL-5510 Instruction Manual, and the ROMs of the PC-1401 and PC-1421.
+> Where a ROM and the manuals disagree, this reference follows the ROM. An address such as ([ROM A391](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L8529)) is an address in
+> the **PC-1421's** ROM: 0000–1FFF the CPU ROM, 8000–FFFF the BASIC ROM. The PC-1401's ROM does the same at other
+> addresses. The dumps are in [PC-1403-ROM](https://github.com/tinue/PC-1403-ROM/tree/main/dumps). The examples and the
+> results shown were run on the ROMs in the Calc-U-1403 emulator.
+> The keys and modes of the calculator (CAL) are not covered.
 
 ---
 
 ## Overview
 
-The **Sharp PC-1421** (also sold as the EL-5510) is a financial calculator and a BASIC computer in one. It belongs to
-the family of the PC-1401 and PC-1403 and is built around the 8-bit CMOS CPU SC61860. Its BASIC knows all the
-financial functions of the calculator.
+The **Sharp PC-1401**, **PC-1402** and **PC-1421** are a calculator and a BASIC computer in one, built around the 8-bit
+CMOS CPU SC61860. The PC-1402 is a PC-1401 with more memory. The PC-1421 (also sold as the EL-5510) is the financial
+model: its BASIC has the 90 keywords of the PC-1401 and 28 more, for the financial functions of its calculator, for
+deleting arrays and for rounding.
 
-| Item | PC-1421 |
-|------|---------|
+Everything here applies to all three computers unless a model is named. The additional keywords are marked **PC-1421
+only** in their entries.
+
+| Item | PC-1401 | PC-1402 | PC-1421 |
+|------|---------|---------|---------|
+| RAM | 4 KB (3800–47FF) | 10 KB (2000–47FF) | 4 KB (3800–47FF) |
+| Program and variables (`MEM` after `NEW`) | 3534 bytes | 9678 bytes | 3454 bytes |
+| Keywords | 90 | 90 | 118 |
+
+| Item | All three |
+|------|-----------|
 | Display | 16 characters, one line, 5×7 dots |
-| RAM | 4 KB (3800–47FF) |
-| Program and variables (`MEM` after `NEW`) | 3454 bytes |
 | Variables A–Z / A$–Z$ | 208 bytes, outside the program area |
 | Numbers | 10-digit mantissa, 2-digit exponent; ±1E−99 … ±9.999999999E99 and 0 |
 | Nesting | 10 levels of `GOSUB`, 5 of `FOR` |
@@ -29,30 +37,49 @@ financial functions of the calculator.
 | Input line | 80 characters including **ENTER** |
 | Port | 11-pin port for the CE-126P printer and cassette interface |
 
+**Moving programs.** A tape saved on one of the three computers can be loaded on the others. Before you move a program,
+look for what the other model doesn't have or reads differently:
+
+* **From the PC-1421 to the PC-1401/1402:** the additional keywords don't exist there, nor does the `,` in a
+  [USING](#formatting-output) mask. Such lines must be
+  rewritten, also if the program was loaded from tape. If they are typed in unchanged, the keywords are taken
+  for variable names: some lines stop with an error, but `PRINT MDF A` just shows 0.
+* **From the PC-1401/1402 to the PC-1421:** names such as `PV`, `NI` or `MU` are ordinary variables on the
+  PC-1401/1402 and keywords on the PC-1421. Rename them. When a line is typed in, a variable can also form a keyword
+  with the word behind it: `IF X=C STOP` becomes `CST OP`, and `INT E` becomes `INTE`, a wrong number without an
+  error. See [IF … THEN](#if--then) for the way around it.
+
 ### Modes
 
 The **BASIC** key switches between RUN and PRO mode, the **CAL** key goes to the calculator. A dash in the display
-marks the mode.
+marks the mode. After switching on, the PC-1401 and PC-1402 are in CAL mode.
 
 | Mode | Use |
 |------|-----|
 | **RUN** | Run programs, type direct commands and calculations |
 | **PRO** | Enter and change program lines; `LIST` and `NEW` work here |
-| **CAL** | Calculator, with the modes FIN and STAT; not covered here |
+| **CAL** | Calculator, with the mode STAT and on the PC-1421 also FIN; not covered here |
 
 Going to CAL mode and back has the same effect as **SHIFT** **CA**: `WAIT`, `USING`, `PRINT=LPRINT` and trace mode are
-ended, and a halted program can't go on with `CONT`. Variables are kept, but entering data in STAT mode can overwrite
-`U` to `Z`.
+ended, and a halted program can't go on with `CONT`. Variables are kept, except in STAT mode, which uses `U` to `Z`:
+on the PC-1401/1402 they are set to 0 as soon as STAT is switched on, on the PC-1421 they change when data are
+entered.
+
+**Switching off**, by hand or by itself after some minutes without a key, ends a program that is halted or waits for an
+answer; `CONT` is ERROR 9 afterwards. The program, its password and all variables are kept, but `WAIT`, `USING`,
+`PRINT=LPRINT`, trace mode and the place for `READ` are reset. Start the program again with `GOTO` to go on with the old
+values; `RUN` would delete arrays and variables with longer names.
 
 ### Direct commands
 
 A command or an expression typed without a line number is carried out at once. In RUN mode the result of an expression
 is shown: `100/5+45` gives 65.
 
-* **One command at a time:** `A=1:B=2` is ERROR 1. Only assignments can be joined, with commas: `A=1,B=2`.
-* **Going on with a result:** if a line begins with an operator, the last result is put in front of it. After `5+3`,
-  typing `*2` gives 16. For the same reason `-2` is a subtraction then. Press **C·CE** first when you mean the
-  negative number.
+* **One command at a time:** `A=1:B=2` is ERROR 1. Only assignments and calculations can be joined, with
+  commas: `A=1,B=2`. The result of the last one is shown.
+* **Going on with a result:** if a line begins with an operator, the last number shown as a result is put in front of
+  it. After `5+3`, typing `*2` gives 16. For the same reason `-2` is a subtraction then. Press **C·CE** first when you
+  mean the negative number.
 * **Not in PRO mode:** there, a line that begins with a digit is a program line. `5+3` is stored as line 5.
 
 The entries in the dictionary say which keywords work only directly or only in a program. In the wrong place they are
@@ -69,20 +96,22 @@ ERROR 1:
 
 | Key | Function |
 |-----|----------|
-| **SHIFT** | The second function of a key, printed above it. Some letter keys type a whole keyword, for example **SHIFT** **Z** for `PRINT`. |
+| **SHIFT** | The second function of a key, printed above it. Some letter keys type a whole keyword, for example **SHIFT** **Z** for `PRINT`. On the PC-1401/1402 don't use such keys, or function keys like **sin**, between quotes: the line looks right, but is ERROR 1. Type the word letter by letter there. The same error comes when a forgotten opening quote is inserted later in front of a word like `TO`; type the text again. |
 | **DEF** | With a key of the two lower letter rows: starts the program with this label, see [Labels and the DEF key](#labels-and-the-def-key). |
 | **ENTER** | Ends a line; goes on after a `PRINT`. |
+| Function keys, such as **√** | Type the function. If only a number has been typed in RUN mode, the result appears at once, without **ENTER**: `16` **√** shows 4. |
 | **C·CE** | Clears the line or an error message. |
 | **SHIFT** **CA** | Also ends `WAIT`, `USING`, `PRINT=LPRINT` and trace mode, and lets `READ` begin again; `CONT` is no longer possible. |
 | **BRK** | Stops a program with `BREAK IN n`; `CONT` goes on. Also switches the computer on after it has switched itself off. |
 | **◀** **▶** | Move the cursor. After a calculation they bring back what was typed; after an error the cursor stands where it was found. |
 | **SHIFT** **INS**, **SHIFT** **DEL** | Insert a space at the cursor, delete the character under it. |
-| **↑** **↓** | In PRO mode: the line before and the next one; after an error or **BRK** first the line where the program stopped. Otherwise **↓** begins with the first line, **↑** with the last. In RUN mode they bring back the last result, to calculate on with it. |
+| **↑** **↓** | In PRO mode: the line before and the next one; after an error or **BRK** first the line where the program stopped. Otherwise **↓** begins with the first line, **↑** with the last. In RUN mode they bring back the last result, to calculate on with it. While a program is halted, **↓** executes its next line instead, and **↑**, held down, shows the line where it stands; after an error, **↑** held down shows the faulty line. |
 | **SHIFT** **P↔NP** | Switches the printing of direct calculations on and off, see [Cassette and printer](#cassette-and-printer-ce-126p). |
 | **ALL RESET** (on the back) | For a computer that no longer reacts. Pressed while any other key is held down it keeps programs and variables; pressed alone it clears everything. |
 
 Keywords may be shortened with a point: `P.` is `PRINT`. Each entry shows the shortest form; the rules are in
-[Keyword Tokens](Keyword-Tokens.md#table-pc1421-pc-1421-basic).
+Keyword Tokens, for the [PC-1401/1402](Keyword-Tokens.md#table-pc1401-pc-1401-and-pc-1402-basic) and the
+[PC-1421](Keyword-Tokens.md#table-pc1421-pc-1421-basic).
 
 ---
 
@@ -144,7 +173,7 @@ The name decides how much fits into a variable, and what happens to it at `RUN`:
 | Fixed | `A`–`Z`, `A$`–`Z$` | a number, or **up to 7 characters** | none; a fixed place that is always there and survives `RUN` |
 | Simple | `AB`, `C1`, `XY$` … | a number, or up to 16 characters | 15 or 23 bytes, from the first assignment on |
 | Array | `B(3)`, `T(2,3)`, `N$(5)` after `DIM` | numbers, or strings of 1–80 characters | 7 bytes, plus 8 or the string length per element |
-| Financial | `PV`, `i`, `CFI(0)` … | numbers | 15 bytes each, `CFI` and `NI` together 167; see [The financial variables](#the-financial-variables) |
+| Financial (PC-1421) | `PV`, `i`, `CFI(0)` … | numbers | 15 bytes each, `CFI` and `NI` together 167; see [The financial variables](#the-financial-variables) |
 
 * Longer strings are cut without an error: after `A$="ABCDEFGHIJ"`, `A$` is `"ABCDEFG"`.
 * **`A` and `A$` are the same variable.** It holds either a number or a string; reading the other kind is ERROR 9.
@@ -177,11 +206,15 @@ An expression is calculated in this order:
 * **Functions take only the next value:** `SQR 4+5` is 7, `SQR (4+5)` is 3. Functions with several arguments always need
   parentheses: `LEFT$(A$,2)`.
 * **Sign and power:** in a program `-2^4` is −16; write `(-2)^4` for 16. `2^3^2` is 2^9 = 512.
+* **Whole powers can come out slightly too small**, and no error is shown. On the PC-1421 this begins with `3^2`,
+  which the display still shows as 9: for X=3, `IF X^2=9` is false and `B(X^2)` is the element `B(8)`. On the
+  PC-1401/1402 it begins with larger numbers: `INT (14^6)` is 7529535 instead of 7529536. Write `X*X` or `SQU X` for a
+  square, and round other whole powers before you compare them or use them as an index or a position: `INT (X^Y+.5)`.
+  `ROT` and `CUR` have the same fault on the PC-1421: `B(125 ROT 3)` is `B(4)`, `B(CUR 343)` is `B(6)`.
 * **Comparisons** give 1 for true and 0 for false. `IF` takes any number above 0 as true. Typed directly, `A=3` is an
   assignment; `3=A` compares.
-* **Comparing calculated values:** a calculation is compared with more digits than a variable keeps. After `A=2/3`,
-  `IF A=2/3` is **false**. Store both sides first (`B=2/3`, then `IF A=B`), or allow a small difference:
-  `IF ABS (A-2/3)<1E-8`.
+* **Comparing calculated values:** a calculation can have more digits than a variable keeps, so a stored result is not
+  always equal to the same calculation. Store both sides before comparing them.
 * **Strings** are joined with `+` and compared by their character codes: `"AB"<"ABC"` is true. A string result can
   have up to 80 characters, longer ones are ERROR 5.
 
@@ -198,8 +231,8 @@ The keywords, alphabetically. **Format** shows the syntax: `< >` is a value, `[ 
 alternatives, `…` repetition. **Abbr.** is the shortest abbreviation. A keyword works as a direct command and in a
 program unless its entry says *Direct command only* or *Program only*; in the wrong place it is ERROR 1. In a program, a
 function or variable needs a statement around it, such as `PRINT`. Typed directly, several assignments are separated
-with commas, not colons: `PV=1000,i=2`. How the financial keywords work together is the subject of the chapter
-[Financial functions](#financial-functions).
+with commas, not colons: `A=5,B=2`. Entries marked **PC-1421 only** don't exist on the PC-1401 and PC-1402; how the
+financial ones work together is the subject of the chapter [Financial functions](#financial-functions).
 
 ### A
 
@@ -208,6 +241,7 @@ with commas, not colons: `PV=1000,i=2`. How the financial keywords work together
 - **Purpose:** The absolute value. `ABS -10` is 10.
 
 #### ACC
+- **PC-1421 only.**
 - **Format:** `ACC <p1>,<p2>` — **Abbr.** none (`AC.` is ACS) — **See also:** AMRT, SPRN, SINTE,
   [Loan repayment](#loan-repayment-amrt-and-acc)
 - **Purpose:** Adds up the principal parts and the interest parts of the payments p1 to p2 of a loan, and stores the
@@ -236,6 +270,7 @@ with commas, not colons: `PV=1000,i=2`. How the financial keywords work together
 - **Remarks:** `AHC` needs an x of at least 1, `AHT` one between −1 and 1 (both excluded), else ERROR 2.
 
 #### AMRT
+- **PC-1421 only.**
 - **Format:** `AMRT <p>` — **Abbr.** `AM.` — **See also:** ACC, PRN, INTE, BAL,
   [Loan repayment](#loan-repayment-amrt-and-acc)
 - **Purpose:** Splits payment number p of a loan into principal and interest. Uses `PV`, `i` and `PMT`, and stores
@@ -256,6 +291,7 @@ with commas, not colons: `PV=1000,i=2`. How the financial keywords work together
   `IF Y=1 AND NOT (X=2)`, but with `OR` the whole condition is false even if `Y=1` is true.
 
 #### APR
+- **PC-1421 only.**
 - **Format:** `APR(<n>,<eff>)` — **Abbr.** `AP.` — **See also:** EFF, [Interest rates](#interest-rates-apr-and-eff)
 - **Purpose:** Nominal annual rate in percent of the effective annual rate `eff`, with n compounding periods per
   year. `APR(4,5.35)` is 5.245896884.
@@ -308,6 +344,7 @@ that one program works on with the result of another. The table shows what the v
 ### B
 
 #### BAL
+- **PC-1421 only.**
 - **Format:** `BAL` — **Abbr.** `BA.` — **See also:** AMRT, ACC, [The financial variables](#the-financial-variables)
 - **Purpose:** The variable with the balance of the loan after the payment that `AMRT` or `ACC` calculated last.
 
@@ -316,6 +353,7 @@ that one program works on with the result of another. The table shows what the v
 - **Purpose:** Sounds n short tones of about 4 kHz. Decimals of n are ignored; below 1 there is no tone and no error.
 
 #### BGNOFF / BGNON
+- **PC-1421 only.**
 - **Format:** `BGNOFF` · `BGNON` — **Abbr.** `BGNOF.` (BGNOFF), `BG.` (BGNON) — **See also:** COMP, AMRT,
   [Compound interest](#compound-interest)
 - **Purpose:** `BGNON` sets payments at the beginning of each period, `BGNOFF` at the end. The display shows `BGN`
@@ -346,6 +384,7 @@ that one program works on with the result of another. The table shows what the v
 - **Remarks:** The register J must be 1 on return ([ROM D92A](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L20738)). An address outside 0–65535 is ERROR 3.
 
 #### CFI
+- **PC-1421 only.**
 - **Format:** `CFI(<j>)` — **Abbr.** `CF.` — **See also:** NI, NPV, IRR, [Cash flows](#cash-flows-npv-and-irr)
 - **Purpose:** Array of the cash flows for `COMP NPV` and `COMP IRR`, j = 0–19. `CFI(0)` is the flow at the
   beginning.
@@ -369,7 +408,8 @@ that one program works on with the result of another. The table shows what the v
 #### CLEAR
 - **Format:** `CLEAR` — **Abbr.** `CL.` — **See also:** DIM, ERASE, NEW
 - **Purpose:** Deletes all variables, so that their memory is free again: `A`–`Z` become 0, `A$`–`Z$` empty, and arrays,
-  variables with longer names, the financial variables and the cash flows are gone. The program stays.
+  variables with longer names are gone, on the PC-1421 also the financial variables and the cash flows. The program
+  stays.
 
 #### CLOAD
 - **Format:** `CLOAD ["<name>"]` — **Abbr.** `CLO.` — **See also:** CSAVE, CLOAD?, PASS,
@@ -378,8 +418,8 @@ that one program works on with the result of another. The table shows what the v
 - **Remarks:** Direct command only. A `*` at the right of the display shows that the file has been found. If the name
   never comes, the search goes on until you press **BRK**. After an error the program in memory is no longer valid;
   load again or type `NEW`. A program with a password can be replaced too. Variables are kept, as long as the new
-  program leaves room for them. If cash flows were in memory, type `CLEAR` after loading, see the warning at the end
-  of [Errors of the financial functions](#errors-of-the-financial-functions).
+  program leaves room for them. If cash flows were in memory of a PC-1421, type `CLEAR` after loading, see the warning
+  at the end of [Errors of the financial functions](#errors-of-the-financial-functions).
 
 #### CLOAD?
 - **Format:** `CLOAD? ["<name>"]` — **Abbr.** `CLO.?` — **See also:** CSAVE, CLOAD
@@ -397,10 +437,12 @@ CLOAD M "CODE"
 CLOAD M "CODE";&3900
 ```
 
-- **Remarks:** Direct command only. Not in the manual. The address isn't checked: code loaded over the program or the
+- **Remarks:** Direct command only. Not in the manuals. The address isn't checked: code loaded over the program or the
   system memory destroys it ([ROM B5E1](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L13174)).
+- **On the PC-1402** use other addresses, see [Room for machine code](#room-for-machine-code).
 
 #### COMP
+- **PC-1421 only.**
 - **Format:** `COMP <variable>` · `COMP IRR(<start>)` — **Abbr.** `COM.` — **See also:**
   [What COMP calculates](#what-comp-calculates)
 - **Purpose:** Calculates one financial variable from the others and stores the result in it. `COMP PMT` finds the
@@ -426,7 +468,7 @@ CLOAD M "CODE";&3900
 - **Purpose:** Continues a program that was halted by `STOP` or with the **BRK** key, or that waits after a `PRINT`.
   In between, variables can be looked at and changed.
 - **Remarks:** Direct command only. ERROR 9 when there is nothing to continue: after an error in the program, after its
-  end, after a program line was entered, after CAL mode or **SHIFT** **CA**, and in PRO mode.
+  end, after a program line was entered, after CAL mode, **SHIFT** **CA** or switching off, and in PRO mode.
 
 #### COS
 - **Format:** `COS <angle>` — **Abbr.** none (`CO.` is CONT) — **See also:** SIN, TAN, DEGREE
@@ -456,11 +498,13 @@ CSAVE "PRO3","SECRET"
 CSAVE M "CODE";&3800,&39FF
 ```
 
-- **Remarks:** Not in the manual. Write the addresses as plain numbers: some calculations, for example `2^14`, destroy
+- **Remarks:** Not in the manuals. Write the addresses as plain numbers: some calculations, for example `2^14`, destroy
   the name, and `CLOAD M` can't find the file ([ROM B384](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L12684)). An end below the start is ERROR 9. Nothing is saved while
   the program has a password.
+- **On the PC-1402** use other addresses, see [Room for machine code](#room-for-machine-code).
 
 #### CST
+- **PC-1421 only.**
 - **Format:** `CST` — **Abbr.** none (`CS.` is CSAVE) — **See also:** SEL, MAR / MU, COMP,
   [Cost, price and margin](#cost-price-and-margin)
 - **Purpose:** The variable with the cost price.
@@ -468,6 +512,8 @@ CSAVE M "CODE";&3800,&39FF
 #### CUR
 - **Format:** `CUR <x>` — **Abbr.** `CU.` — **See also:** SQR, ROT
 - **Purpose:** Cube root. `CUR 8` is 2, `CUR -8` is −2.
+- **Remarks:** Round the result before you compare it or use it as an index, see
+  [Operators and precedence](#operators-and-precedence).
 
 ---
 
@@ -485,6 +531,7 @@ CSAVE M "CODE";&3800,&39FF
   a line (a label may stand before it): with `20 A=1:DATA 5` the 5 is never read ([ROM D988](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L20841)).
 
 #### DAYSI / DAYSII
+- **PC-1421 only.**
 - **Format:** `DAYSI(<date1>,<date2>)` · `DAYSII(<date1>,<date2>)` — **Abbr.** `DAY.` (DAYSI); DAYSII has none —
   **See also:** [Days between two dates](#days-between-two-dates)
 - **Purpose:** Number of days from date1 to date2, negative if date2 is the earlier one. `DAYSI` counts a year of
@@ -506,7 +553,7 @@ CSAVE M "CODE";&3800,&39FF
 - **Purpose:** Turns a hexadecimal number into a decimal one. `DECI FF` is 255, like `&FF`.
 - **Remarks:** In parentheses stands an expression whose decimal digits are read as hexadecimal ones: `DECI(100)` is
   256, but `DECI(FF)` is 0, because `FF` is a variable there. Numbers with ten digits and an `F` in front are
-  negative: `DECI FFFFFFFFFF` is −1.
+  negative: `DECI FFFFFFFFFF` is −1. The first PC-1401s call the function `DEC`.
 
 #### DEG
 - **Format:** `DEG <d.mmss>` — **Abbr.** none (`DE.` is DEGREE) — **See also:** DMS
@@ -517,6 +564,9 @@ CSAVE M "CODE";&3800,&39FF
 - **Format:** `DEGREE` — **Abbr.** `DE.` — **See also:** RADIAN, GRAD
 - **Purpose:** Sets the angle unit to degrees, for `SIN`, `COS`, `TAN`, `ASN`, `ACS`, `ATN`, `POL` and `REC`. The unit
   stays set until `RADIAN` or `GRAD`.
+- **Remarks:** Switching the computer off sets the PC-1401/1402 back to degrees, while the PC-1421 keeps the unit. On
+  the PC-1401/1402 **SHIFT** **DRG** changes the unit too. So a program that works with angles should set its unit
+  itself.
 
 #### DIM
 - **Format:** `DIM <name>(<n>[,<m>])[*<len>][,…]` — **Abbr.** `D.` — **See also:** CLEAR, ERASE, [Variables](#variables)
@@ -528,7 +578,8 @@ CSAVE M "CODE";&3800,&39FF
 ```
 
 - **Remarks:** n and m are 0–255. An array can't be dimensioned twice (ERROR 3), which also happens when a program is
-  started again with `GOTO` or **DEF**: begin it with `CLEAR` or `ERASE`. An array too large for the memory is ERROR 6.
+  started again with `GOTO` or **DEF**: begin it with `CLEAR`, or on the PC-1421 with `ERASE`. An array too large for
+  the memory is ERROR 6.
 - **DIM A and DIM A$** are ERROR 3 as soon as an element such as `A(1)` has been used without `DIM`, even if it was
   only read. `CLEAR` helps.
 
@@ -542,6 +593,7 @@ CSAVE M "CODE";&3800,&39FF
 ### E
 
 #### EFF
+- **PC-1421 only.**
 - **Format:** `EFF(<n>,<apr>)` — **Abbr.** `EF.` — **See also:** APR, [Interest rates](#interest-rates-apr-and-eff)
 - **Purpose:** Effective annual rate in percent of the nominal annual rate `apr`, with n compounding periods per
   year. `EFF(4,5.5)` is 5.614480916.
@@ -562,6 +614,7 @@ CSAVE M "CODE";&3800,&39FF
 - **Remarks:** Program only. It must be the last statement of its line: `END:PRINT "B"` is ERROR 1.
 
 #### ERASE
+- **PC-1421 only.**
 - **Format:** `ERASE <array>[,<array>…]` · `ERASE FIN` — **Abbr.** `ER.` — **See also:** FIN, CLEAR, DIM
 - **Purpose:** Deletes arrays and gives their memory back. The array is named without parentheses: `ERASE B,C$`.
   `ERASE FIN` deletes the financial variables and the cash flows; all other variables keep their values. After
@@ -594,9 +647,10 @@ CSAVE M "CODE";&3800,&39FF
 #### FACT
 - **Format:** `FACT <n>` — **Abbr.** `FA.`
 - **Purpose:** Factorial. `FACT 5` is 120.
-- **Remarks:** n is a whole number 0–69, else ERROR 2.
+- **Remarks:** n is a whole number 0–69, else ERROR 2. The first PC-1401s call the function `FAC`.
 
 #### FIN
+- **PC-1421 only.**
 - **Format:** `ERASE FIN` — **Abbr.** `FI.` — **See also:** ERASE
 - **Purpose:** Stands for all financial variables and cash flows in `ERASE`. Elsewhere `FIN` is ERROR 1.
 
@@ -618,9 +672,11 @@ CSAVE M "CODE";&3800,&39FF
   that is left with `GOTO` stays open and counts. To leave a loop early, set the variable to the limit and go to the
   `NEXT`: `IF I*I>10 LET X=I:I=9` in a loop `FOR I=1 TO 9`.
 - **Names in front of TO:** `FOR I=S TO P` is stored as `FOR I=STOP` and is ERROR 1, because blanks don't separate
-  words. Write `FOR I=(S) TO P`.
+  words. Write `FOR I=(S) TO P`. On the PC-1421
+  `TO C STEP` needs parentheses as well: `TO (C) STEP 2`.
 
 #### FV
+- **PC-1421 only.**
 - **Format:** `FV` — **Abbr.** none (`F.` is FOR) — **See also:** COMP, PV, PMT, [Compound interest](#compound-interest)
 - **Purpose:** The variable with the future value: what is paid or received at the end of the last period.
 
@@ -693,6 +749,7 @@ CSAVE M "CODE";&3800,&39FF
 ### I
 
 #### i (interest rate)
+- **PC-1421 only.**
 - **Format:** `i` — **Abbr.** none — **See also:** n, COMP, NPV, [Compound interest](#compound-interest)
 - **Purpose:** The variable with the interest rate in percent **per period**. For 6 % a year and monthly payments
   it is `i=6/12`.
@@ -715,17 +772,17 @@ CSAVE M "CODE";&3800,&39FF
 60 END
 ```
 
-- **Remarks:** Program only. The manual is wrong about the rest of the line: it says that the statements after a `:` are
+- **Remarks:** Program only. The manuals are wrong about the rest of the line: they say that the statements after a `:` are
   executed whether the condition is true or not. The ROM skips them if it is false ([ROM DA66](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L21081)), so in line 30 the `GOTO`
   belongs to the condition.
 - **Condition:** usually a comparison, also several with `AND` and `OR`. A number alone is true if it is above 0, so
   `IF NOT (…)` is never true, see [AND / OR / NOT](#and--or--not).
 - **Assignments need LET:** `IF X=1 THEN B=5` takes `B=5` for a line to jump to and is ERROR 4. Write
-  `IF X=1 LET B=5`. For financial variables see [The financial variables](#the-financial-variables).
+  `IF X=1 LET B=5`. For the financial variables of the PC-1421 see [The financial variables](#the-financial-variables).
 - **After a jump** nothing may follow: `IF X=1 THEN 50:PRINT "X"` is ERROR 1, but only once the condition is true.
-- **A before PRINT:** `IF X=A PRINT "EQ"` is stored as `IF X=APR INT "EQ"` and is ERROR 9, because `APR` is a keyword
-  and blanks don't separate words. In the same way `X=F OR …` becomes `FOR` and `X=T AND …` becomes `TAN`. Use `THEN`
-  or parentheses: `IF X=A THEN PRINT "EQ"`, `IF (X=F) OR Y=1 THEN 50`.
+- **A variable in front of a keyword:** blanks don't separate words, so `X=F OR …` becomes `FOR` and `X=T AND …` becomes
+  `TAN`. On the PC-1421 `IF X=A PRINT "EQ"` is stored as `IF X=APR INT "EQ"` as well and is ERROR 9. Use `THEN` or
+  parentheses: `IF X=A THEN PRINT "EQ"`, `IF (X=F) OR Y=1 THEN 50`.
 
 #### INKEY$
 - **Format:** `INKEY$` — **Abbr.** `INK.` — **See also:** INPUT
@@ -744,7 +801,7 @@ CSAVE M "CODE";&3800,&39FF
   the key of the label, if it is still held down.
 - **Blank display:** the display is blank while a program is running. A prompt for the loop must therefore be shown with
   `PAUSE` or `WAIT <n>:PRINT` first, and it is gone while the loop waits.
-- The manual says that `INKEY$` reads the display after `PRINT` or `PAUSE`. It doesn't; it reads the key there too.
+- The manuals say that `INKEY$` reads the display after `PRINT` or `PAUSE`. It doesn't; it reads the key there too.
 
 #### INPUT
 - **Format:** `INPUT ["<prompt>"{; | ,}]<variable>[,["<prompt>"{; | ,}]<variable>…]` — **Abbr.** `I.` — **See also:** AREAD,
@@ -767,11 +824,12 @@ decides what happens to the prompt while the answer is typed:
 
 - **ENTER alone** keeps the old value of the variable, but also **skips the rest of the line** ([ROM C978](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L16986)). In the
   example, **ENTER** at `PRICE=` means that `QTY=` is never asked. Where an answer may be left out, give each `INPUT`
-  a line of its own. The manual doesn't mention this.
+  a line of its own. The manuals don't mention this.
 - **Numbers:** the answer may be an expression, such as `5+6` or `X+1`. For the same reason letters are no error:
   `ABC` is read as a variable and usually gives 0.
 - **Strings** are typed without quotes. The answer ends at a quote, so `"HI"` gives an empty string. `A$`–`Z$` take 7
-  characters, longer names 16; the rest is cut off.
+  characters, longer names 16; the rest is cut off. Type words letter by letter: a keyword key such as **SHIFT** **Z**
+  is ERROR 1 in a string answer.
 - **Errors:** an answer that can't be calculated shows an error, for example ERROR 9 for `"HI"` as a number. The
   question is still open: press **C·CE** and type the answer again.
 - **Remarks:** Program only. The prompt must be text in quotes, not a string variable.
@@ -787,31 +845,37 @@ decides what happens to the prompt while the answer is typed:
 30 INPUT# "DATA1";A,AB,D(*)
 ```
 
-- **Remarks:** Works also as a direct command. Arrays, variables with longer names and financial variables must exist
-  before (ERROR 3), hence lines 10 and 20. After `RUN` or `CLEAR`, write for example `PV=0,i=0` before `INPUT# PV,i`.
+- **Remarks:** Works also as a direct command. Arrays and variables with longer names must exist before (ERROR 3), hence
+  lines 10 and 20. The same applies to the financial variables of the PC-1421: after `RUN` or `CLEAR`, write for example
+  `PV=0,i=0` before `INPUT# PV,i`.
   An array must have the same size as the saved one, otherwise ERROR 8.
 - **The kind must match:** a value saved from one of the variables `A`–`Z` can be read only into one of these, and a
   value saved from a variable with a longer name only into such a one. Otherwise ERROR 8, as with a faulty signal.
 - **`D*` is one block:** what was saved with `D*` must be read with `D*` again, and what was saved with `D,E,F` with
   single names. Mixed up, `INPUT# D,E,F` is ERROR 1, and `INPUT# D*` reads only the first value, without an error.
-- **Different number of values:** the rest on the tape is ignored. If the tape holds fewer values than variables are
-  named, the computer waits for more; press **BRK**. The values read so far are kept.
+- **Different number of values:** the rest on the tape is ignored; the next `INPUT#` can't go on there, it looks for a
+  new file. So save the number of elements in a file of its own if the size of the array is to be read first. If the
+  tape holds fewer values than variables are named, the computer waits for more; press **BRK**. If another recording
+  follows, it is ERROR 8. The values read so far are kept.
 - **Number or string?** For `A`–`Z` the computer doesn't check the type. If a saved `A` is read into `B$`, the error
   comes only when `B$` is used (ERROR 9).
 
 #### INT
-- **Format:** `INT <x>` — **Abbr.** none (`INT.` is INTE)
+- **Format:** `INT <x>` — **Abbr.** none
 - **Purpose:** The largest whole number that isn't above x. `INT PI` is 3, `INT -2.5` is −3.
-- **Remarks:** `INT` takes only the next value: `INT 7/2` is 3.5, `INT (7/2)` is 3. Write a zero before the point,
-  `INT 0.7`, because `INT.` is the abbreviation of `INTE`.
+- **Remarks:** `INT` takes only the next value: `INT 7/2` is 3.5, `INT (7/2)` is 3.
+- **INT on the PC-1421:** put a value that begins with `E` or with a point in parentheses: `INT (E)`, `INT (EXP X)`,
+  `INT (.7)`. Blanks don't separate words, so `INT E` is read as the variable [INTE](#inte) and gives a wrong number
+  without an error.
 
 #### INTE
+- **PC-1421 only.**
 - **Format:** `INTE` — **Abbr.** `INT.` — **See also:** AMRT, PRN, SPRN / SINTE
 - **Purpose:** The variable with the interest part of the payment that `AMRT` or `ACC` calculated last.
-- **Remarks:** Because `INT.` means `INTE`, the function INT cannot be followed by a number that begins with the
-  point: `INT .7` becomes `INTE 7` and is ERROR 1. Type `INT 0.7`.
+- **Remarks:** `INT E` and `INT .7` are read as `INTE` too, see [INT](#int).
 
 #### IRR
+- **PC-1421 only.**
 - **Format:** `IRR` · `COMP IRR(<start>)` — **Abbr.** `IR.` — **See also:** NPV, CFI, NI,
   [Cash flows](#cash-flows-npv-and-irr)
 - **Purpose:** The variable with the internal rate of return in percent per period: the rate at which the cash flows
@@ -898,6 +962,7 @@ decides what happens to the prompt while the answer is typed:
 ### M
 
 #### MAR / MU
+- **PC-1421 only.**
 - **Format:** `MAR` · `MU` — **Abbr.** `MA.` (MAR); MU has none (`M.` is MEM) — **See also:** CST, SEL, COMP,
   [Cost, price and margin](#cost-price-and-margin)
 - **Purpose:** The variables with the profit in percent: `MAR`, the margin, of the selling price; `MU`, the
@@ -906,6 +971,7 @@ decides what happens to the prompt while the answer is typed:
   1A99).
 
 #### MDF
+- **PC-1421 only.**
 - **Format:** `MDF <x>` — **Abbr.** `MD.` — **See also:** USING, [Formatting output](#formatting-output)
 - **Purpose:** Rounds x to the number of decimals of the `USING` format in force. `USING` alone only cuts off what
   doesn't fit on the display, and the number keeps all its digits.
@@ -923,8 +989,8 @@ decides what happens to the prompt while the answer is typed:
 
 #### MEM
 - **Format:** `MEM` — **Abbr.** `M.` — **See also:** CLEAR
-- **Purpose:** The number of free bytes for the program and the variables. After `NEW` it is 3454. After `CLEAR`,
-  `3454-MEM` is the length of the program.
+- **Purpose:** The number of free bytes for the program and the variables. After `NEW` it is 3534 on the PC-1401,
+  9678 on the PC-1402 and 3454 on the PC-1421. After `CLEAR`, this number minus `MEM` is the length of the program.
 
 #### MID$
 - **Format:** `MID$(<string>,<start>,<n>)` — **Abbr.** `MI.` — **See also:** LEFT$, RIGHT$
@@ -937,6 +1003,7 @@ decides what happens to the prompt while the answer is typed:
 ### N
 
 #### n (number of periods)
+- **PC-1421 only.**
 - **Format:** `n` — **Abbr.** none — **See also:** i, COMP, [Compound interest](#compound-interest)
 - **Purpose:** The variable with the number of periods, which is also the number of payments.
 - **Remarks:** A lower-case letter that only the **n** key types. `N` is an ordinary variable and not related to it.
@@ -945,7 +1012,7 @@ decides what happens to the prompt while the answer is typed:
 #### NEW
 - **Format:** `NEW` — **Abbr.** none — **See also:** CLEAR, PASS
 - **Purpose:** Deletes the program and all variables.
-- **Remarks:** Only in PRO mode; in RUN mode and in a program it is ERROR 9. The manual says that `NEW` also deletes a
+- **Remarks:** Only in PRO mode; in RUN mode and in a program it is ERROR 9. The manuals say that `NEW` also deletes a
   program with a password. It doesn't, and shows no error ([ROM D458](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L19501)); see [PASS](#pass).
 
 #### NEXT
@@ -955,6 +1022,7 @@ decides what happens to the prompt while the answer is typed:
   it is ERROR 5.
 
 #### NI
+- **PC-1421 only.**
 - **Format:** `NI(<j>)` — **Abbr.** none (`N.` is NEXT) — **See also:** CFI, NPV, IRR,
   [Cash flows](#cash-flows-npv-and-irr)
 - **Purpose:** Array of the counts for the cash flows: `CFI(j)` happens `NI(j)` times in a row, in periods that
@@ -965,6 +1033,7 @@ decides what happens to the prompt while the answer is typed:
   where `NI` reads 0 (see [Cash flows](#cash-flows-npv-and-irr)).
 
 #### NPV
+- **PC-1421 only.**
 - **Format:** `NPV` — **Abbr.** `NP.` — **See also:** IRR, CFI, NI, i, [Cash flows](#cash-flows-npv-and-irr)
 - **Purpose:** The variable with the net present value of the cash flows at the rate `i`.
 
@@ -986,7 +1055,7 @@ decides what happens to the prompt while the answer is typed:
 ```
 
 - **Remarks:** Program only. If k is below 1 or larger than the list, nothing is called and the statement after the list
-  follows; in the example only `BACK` appears. The manual says the next line follows. The targets are lines or labels as
+  follows; in the example only `BACK` appears. The manuals say the next line follows. The targets are lines or labels as
   in [GOTO](#goto), but `ON` counts every comma, so an array element like `B(1,2)` can't be used there.
 
 #### ON … GOTO
@@ -1026,7 +1095,7 @@ PASS "SECRET"
 #### PEEK
 - **Format:** `PEEK <address>` — **Abbr.** `PE.` — **See also:** POKE, [Machine code from BASIC](#machine-code-from-basic)
 - **Purpose:** The byte at the address, 0–255.
-- **Remarks:** Not in the manual. An address outside 0–65535 is ERROR 3. The CPU ROM at 0–8191 can't be read; `PEEK`
+- **Remarks:** Not in the manuals. An address outside 0–65535 is ERROR 3. The CPU ROM at 0–8191 can't be read; `PEEK`
   returns INT(address/256) there.
 
 #### PI
@@ -1034,6 +1103,7 @@ PASS "SECRET"
 - **Purpose:** The number π, 3.141592654.
 
 #### PMT
+- **PC-1421 only.**
 - **Format:** `PMT` — **Abbr.** `PM.` — **See also:** COMP, AMRT, [Compound interest](#compound-interest)
 - **Purpose:** The variable with the payment in each period.
 
@@ -1046,8 +1116,9 @@ PASS "SECRET"
 POKE &3900,&37
 ```
 
-- **Remarks:** Not in the manual. Addresses are 0–65535, bytes 0–255, else ERROR 3. The address isn't checked: a wrong
+- **Remarks:** Not in the manuals. Addresses are 0–65535, bytes 0–255, else ERROR 3. The address isn't checked: a wrong
   one can destroy the program or hang the computer.
+- **On the PC-1402** use other addresses, see [Room for machine code](#room-for-machine-code).
 
 #### POL
 - **Format:** `POL(<x>,<y>)` — **Abbr.** `PO.` — **See also:** REC, DEGREE
@@ -1089,7 +1160,7 @@ Only variables can be saved, not expressions. How a variable is written decides 
 |------------|-------|
 | `A`, `X$`, `A(5)` | one of the variables `A`–`Z`; `A(5)` is `E` |
 | `D*`, `A(10)*` | `D` or `A(10)` and all the following ones up to `Z`, and `A(27)`, `A(28)` … if they exist |
-| `AB`, `XY$`, `PV` | one variable with a longer name, or one financial variable |
+| `AB`, `XY$` | one variable with a longer name; on the PC-1421 also a financial one, such as `PV` |
 | `B(*)`, `N$(*)` | all elements of an array |
 
 ```
@@ -1102,10 +1173,12 @@ Only variables can be saved, not expressions. How a variable is written decides 
   must exist (ERROR 3). `PRINT#` without a variable is ERROR 1.
 
 #### PRN
+- **PC-1421 only.**
 - **Format:** `PRN` — **Abbr.** none (`PR.` is PRINT) — **See also:** AMRT, INTE, SPRN / SINTE
 - **Purpose:** The variable with the principal part of the payment that `AMRT` or `ACC` calculated last.
 
 #### PV
+- **PC-1421 only.**
 - **Format:** `PV` — **Abbr.** none (`P.` is PRINT) — **See also:** COMP, FV, PMT,
   [Compound interest](#compound-interest)
 - **Purpose:** The variable with the present value: the amount at the beginning, such as a loan.
@@ -1162,7 +1235,7 @@ Only variables can be saved, not expressions. How a variable is written decides 
 - **Purpose:** Lets the next `READ` begin again with the first `DATA` line, or with the first one from the given line
   on.
 - **Remarks:** Program only. The line must exist, else ERROR 4, and a `DATA` in this line itself is read ([ROM DA04](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L20958)). The
-  manual says that reading begins with a line of a higher number.
+  manuals say that reading begins with a line of a higher number.
 
 #### RETURN
 - **Format:** `RETURN` — **Abbr.** `RE.` — **See also:** GOSUB, ON … GOSUB
@@ -1183,6 +1256,8 @@ Only variables can be saved, not expressions. How a variable is written decides 
 #### ROT
 - **Format:** `<x> ROT <n>` — **Abbr.** `RO.` — **See also:** CUR, SQR
 - **Purpose:** The n-th root of x. `125 ROT 3` is 5.
+- **Remarks:** Round the result before you compare it or use it as an index, see
+  [Operators and precedence](#operators-and-precedence).
 
 #### RUN
 - **Format:** `RUN [<line> | "<label>"]` — **Abbr.** `R.` — **See also:** GOTO, CONT
@@ -1205,15 +1280,16 @@ RUN "B"                         ← from the line with the label "B"
 | `A`–`Z`, `A$`–`Z$` | old values | old values |
 | Variables with longer names, such as `AB` | deleted: 0 or empty | old values |
 | Arrays | deleted: `DIM` needed again | still there, with their values; a second `DIM` is ERROR 3 |
-| Financial variables and cash flows | deleted: 0 | old values |
+| Financial variables and cash flows (PC-1421) | deleted: 0 | old values |
 | `WAIT` | `PRINT` waits for **ENTER** again | time set last |
 | `USING` | no format | format set last |
 | `PRINT=LPRINT` | off: `PRINT` goes to the display | as set last |
 | `READ` | begins with the first `DATA` | goes on behind the value read last |
-| Angle unit, BGN, trace mode | as set last | as set last; **DEF** switches BGN off |
+| Angle unit, trace mode | as set last | as set last |
+| BGN (PC-1421) | as set last | as set last; **DEF** switches it off |
 
 Loops and subroutines left open by the last run are closed in both cases. Entering or changing a program line also
-resets `USING`, `WAIT` and the place for `READ`.
+resets `USING`, `WAIT`, `PRINT=LPRINT` and the place for `READ`.
 
 - **Remarks:** Direct command only, in RUN mode; in PRO mode it is ERROR 9. A line that doesn't exist is ERROR 4.
 
@@ -1222,6 +1298,7 @@ resets `USING`, `WAIT` and the place for `READ`.
 ### S
 
 #### SEL
+- **PC-1421 only.**
 - **Format:** `SEL` — **Abbr.** `SE.` — **See also:** CST, MAR / MU, COMP,
   [Cost, price and margin](#cost-price-and-margin)
 - **Purpose:** The variable with the selling price.
@@ -1231,11 +1308,13 @@ resets `USING`, `WAIT` and the place for `READ`.
 - **Purpose:** The sign: 1 for a positive x, 0 for 0, −1 for a negative x.
 
 #### SIN
-- **Format:** `SIN <angle>` — **Abbr.** none (`SI.` and `SIN.` are SINTE) — **See also:** COS, TAN, DEGREE
+- **Format:** `SIN <angle>` — **Abbr.** none on the PC-1421, `SI.` on the PC-1401/1402 — **See also:** COS, TAN, DEGREE
 - **Purpose:** Sine, in the current angle unit. `SIN 30` is 0.5 in degrees.
-- **Remarks:** Write a zero before the point, `SIN 0.5`, because `SIN.` is an abbreviation of `SINTE`.
+- **Remarks:** On the PC-1421 `SI.` and `SIN.` are abbreviations of `SINTE`. So write a zero before the point there:
+  `SIN 0.5`.
 
 #### SINTE / SPRN
+- **PC-1421 only.**
 - **Format:** `SINTE` · `SPRN` — **Abbr.** `SI.` (SINTE), `SP.` (SPRN) — **See also:** ACC, PRN, INTE
 - **Purpose:** The variables with the sums of the interest parts (`SINTE`) and of the principal parts (`SPRN`) that
   `ACC` calculated.
@@ -1252,7 +1331,8 @@ resets `USING`, `WAIT` and the place for `READ`.
 #### STOP
 - **Format:** `STOP` — **Abbr.** `S.` — **See also:** CONT, END
 - **Purpose:** Halts the program, for testing. The display shows `BREAK IN 20` with the line number. Look at the
-  variables by typing their names, then continue with `CONT`.
+  variables by typing their names, then continue with `CONT`, or line by line with **↓**. If such a line asks with
+  `INPUT`, finish the answer with **↓** too; after **ENTER** the program runs on.
 - **Remarks:** Program only.
 
 #### STR$
@@ -1292,9 +1372,10 @@ resets `USING`, `WAIT` and the place for `READ`.
 
 With **↓** pressed each time, this shows `10:`, `20:`, three times `30:`, and `40:`.
 
-- **Remarks:** Several statements on one line are executed together; the manual says that the program halts after each
+- **Remarks:** Several statements on one line are executed together; the manuals say that the program halts after each
   statement. It also halts after a jump within a line, such as a `GOSUB` followed by `:` ([ROM CDD4](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L18041)). The trace mode
-  stays on after the program ends and for the next `RUN`, until `TROFF` or **SHIFT** **C·CE** (CA).
+  stays on after the program ends and for the next `RUN`, until `TROFF`, **SHIFT** **C·CE** (CA), CAL mode or
+  switching off.
 
 ---
 
@@ -1315,8 +1396,9 @@ With **↓** pressed each time, this shows `10:`, `20:`, three times `30:`, and 
 40 PRINT 2.547                  ← 2.5, the new mask is still in force
 ```
 
-- **Remarks:** In RUN mode the results of calculations follow the mask too. If they suddenly look wrong or give ERROR
-  7, type `USING`. A character that isn't allowed in a mask is ERROR 1.
+- **Remarks:** A character that isn't allowed in a mask is ERROR 1; on the PC-1401/1402 this includes the `,`.
+- **Direct calculations:** on the PC-1421 the results of direct calculations in RUN mode follow the mask too. If they
+  suddenly look wrong or give ERROR 7, type `USING`. The PC-1401/1402 show such results without the mask.
 
 ---
 
@@ -1358,7 +1440,7 @@ Without a format, a number is shown with all its digits, up to 10. For columns o
 |-----------|---------|
 | `#` | One digit. The first `#` is for the sign, also in front of positive numbers, so `"####"` shows −999 to 999. At most 11 count in front of the point. |
 | `.` | The decimal point. Missing decimals are shown as 0, further ones are cut off. |
-| `,` | Separators between groups of three digits. One `,` anywhere in the mask is enough. The separators take columns of their own. |
+| `,` | **PC-1421 only;** ERROR 1 on the PC-1401/1402. Separators between groups of three digits. One `,` anywhere in the mask is enough. The separators take columns of their own. |
 | `^` | The number is shown with an exponent. Two `#` belong in front of the point (sign and one digit), up to 9 behind it. |
 | `&` | One character of a string. Shorter strings are filled with spaces, longer ones cut. |
 
@@ -1369,12 +1451,13 @@ The brackets in these examples mark the columns the mask takes:
 | `"####"` | 25 | `[  25]` |
 | `"####"` | 1000 | ERROR 7, no column left for the sign |
 | `"####.##"` | 2.547 | `[   2.54]` |
-| `",#####.##"` | 2400 | `[ 2,400.00]` |
+| `",#####.##"` (PC-1421 only) | 2400 | `[ 2,400.00]` |
 | `"##.##^"` | 125 | `[ 1.25E 02]` |
 | `"##.##^"` | −365.278 | `[-3.65E 02]` |
 | `"&&&&&&"` | `"ABCDEFGHI"` | `[ABCDEF]` |
 
-**Rounding.** The mask cuts: 2.547 becomes 2.54. Use [MDF](#mdf) for amounts: `PRINT MDF A`.
+**Rounding.** The mask cuts: 2.547 becomes 2.54. On the PC-1421 use [MDF](#mdf) for amounts: `PRINT MDF A`. On the
+PC-1401 and PC-1402 calculate it, for two decimals and positive amounts with `PRINT INT (A*100+.5)/100`.
 
 **Several items.** The mask applies to every number and every string of the `PRINT`. A mask can hold one part for
 numbers and one for strings, as in `PRINT USING "###.##&&";25;"CR"`, which shows ` 25.00CR`. A string ignores a mask
@@ -1400,6 +1483,8 @@ right instead of `1.234`. Count the point and the decimals as well: `"####.###"`
 ---
 
 ## Financial functions
+
+**PC-1421 only.**
 
 The financial calculator of the PC-1421 and its BASIC use the same variables: a value stored in FIN mode can be
 used in a program, and the other way round. A calculation has three steps: store the known values, let `COMP`,
@@ -1724,7 +1809,9 @@ Loading works like step 4, with `CLOAD "NAME"`.
 
 **If checking fails again and again** although the recorder is in order, the length of the program can be the reason.
 The ROM can't read back certain programs whose length is a multiple of 120 bytes, and then neither another volume nor
-another tape helps. Type `CLEAR`, then `(3454-MEM)/120`. If the result is a whole number,
+another tape helps. Type `CLEAR`, then `(3534-MEM)/120`, on the PC-1402 with 9678 and on the PC-1421
+with 3454 instead of 3534. (After making [room for machine code](#room-for-machine-code), take the `MEM` value given
+there.) If the result is a whole number,
 make the program a little longer or shorter, for example with a `REM`, and save it again.
 
 * ERROR 8 means that the signal couldn't be read. Change the volume a little, and use the recorder the tape was made
@@ -1734,28 +1821,31 @@ make the program a little longer or shorter, for example with a `REM`, and save 
 
 ### Printing calculations
 
-With **SHIFT** **P↔NP** in RUN mode, a dash above PRINT appears in the display, and each direct calculation is printed
-together with its result. The same keys switch it off. It has no effect on `PRINT` in a program; use `PRINT=LPRINT`
-there.
+With **SHIFT** **P↔NP** in RUN mode, a dash above PRINT appears in the display, and each direct calculation that is
+finished with **ENTER** is printed together with its result. The same keys switch it off. It has no effect on `PRINT`
+in a program; use `PRINT=LPRINT` there.
 
 ---
 
 ## Machine code from BASIC
 
-The manual doesn't mention it, but the PC-1421 has all the commands for machine code: [PEEK](#peek) and [POKE](#poke) read and write single
+The manuals don't mention it, but the computers have all the commands for machine code: [PEEK](#peek) and [POKE](#poke) read and write single
 bytes, [CALL](#call) starts a routine, [CSAVE M](#csave-m) and [CLOAD M](#cload-m) save and load it. The CPU is the SC61860. Its
-instructions and the ROM routines are described in [PC-1403-Ref](https://github.com/tinue/PC-1403-Ref).
+instructions and the ROM routines are described in [PC-1403-Ref](https://github.com/tinue/PC-1403-Ref). The ROM
+routines stand at other addresses in the PC-1421 than in the PC-1401/1402.
 
 ### Memory map
 
-| Address | Content |
-|---------|---------|
-| 0000–1FFF | CPU ROM, not readable with `PEEK` |
-| 3800–457F | program and variables; the program grows upwards from 3800, the variables downwards from 457F |
-| 4580–464F | variables A–Z, with `Z` at 4580 and `A` at 4648 |
-| 4650–47FF | system memory |
-| 6000–60FF | display memory and work memory of the ROM |
-| 8000–FFFF | BASIC ROM |
+| Content | PC-1401 | PC-1402 | PC-1421 |
+|---------|---------|---------|---------|
+| CPU ROM, not readable with `PEEK` | 0000–1FFF | 0000–1FFF | 0000–1FFF |
+| Program and variables; the program grows upwards, the variables downwards | 3800–45CF | 2000–45CF | 3800–457F |
+| Variables A–Z, with `Z` at the bottom | 45D0–469F | 45D0–469F | 4580–464F |
+| System memory | 46A0–47FF | 46A0–47FF | 4650–47FF |
+| Display memory and work memory of the ROM | 6000–60FF | 6000–60FF | 6000–60FF |
+| BASIC ROM | 8000–FFFF | 8000–FFFF | 8000–FFFF |
+
+These system addresses are the same on all three:
 
 | Address | Content |
 |---------|---------|
@@ -1766,13 +1856,22 @@ instructions and the ROM routines are described in [PC-1403-Ref](https://github.
 ### Room for machine code
 
 Code needs a place that BASIC doesn't overwrite. Move the start of the program up and put the code below it. This
-frees the 512 bytes from 3800 to 39FF:
+frees 512 bytes:
 
-1. In RUN mode, type `POKE &46E1,0,&3A`.
+1. In RUN mode, type the `POKE` for your computer from the table.
 2. Change to PRO mode and type `NEW`.
 
-`MEM` is now 2942 instead of 3454. The two steps can't be joined with `:`. This **deletes the program in memory**, so
-do it before loading or typing one. To give the room back, do the same with `POKE &46E1,0,&38`.
+| | PC-1401 | PC-1402 | PC-1421 |
+|---|---------|---------|---------|
+| Type | `POKE &46E1,0,&3A` | `POKE &46E1,0,&22` | `POKE &46E1,0,&3A` |
+| Free for code | 3800–39FF | 2000–21FF | 3800–39FF |
+| `MEM` afterwards | 3022 | 9166 | 2942 |
+| To give the room back | `POKE &46E1,0,&38` | `POKE &46E1,0,&20` | `POKE &46E1,0,&38` |
+
+The two steps can't be joined with `:`. They **delete the program in memory**, so do this before loading or typing one.
+
+The addresses in the examples of this reference are those of the PC-1401 and PC-1421. On the PC-1402, use &2000–&21FF
+instead, for example &2100 for &3900.
 
 ```
 POKE &3900,&37                  ← RTN, the shortest routine
@@ -1784,7 +1883,7 @@ CSAVE M "CODE";&3800,&39FF      ← save the whole area
 
 ## Character codes
 
-The PC-1421 has no small letters. `CHR$` accepts these codes; all others are ERROR 9.
+The computers have no small letters. `CHR$` accepts these codes; all others are ERROR 9.
 
 | Code | Characters |
 |------|------------|
@@ -1802,10 +1901,11 @@ Codes are useful where a character can't be typed, above all the quote: `PRINT C
 
 ## See also
 
-- [Command Index](PC-1421-Command-Index.md) · [Error Code Reference](PC-1421-Error-Codes.md)
-- [Keyword Tokens, table `Pc1421`](Keyword-Tokens.md#table-pc1421-pc-1421-basic)
-- [PC-1403 BASIC Reference](PC-1403-BASIC-Reference.md): the sister machine, without the financial functions
-  but with more memory, two keyword tables and a disk drive.
+- [Command Index](PC-1401-Command-Index.md) · [Error Code Reference](PC-1401-Error-Codes.md)
+- Keyword Tokens, tables [`Pc1401`](Keyword-Tokens.md#table-pc1401-pc-1401-and-pc-1402-basic) and
+  [`Pc1421`](Keyword-Tokens.md#table-pc1421-pc-1421-basic)
+- [PC-1403 BASIC Reference](PC-1403-BASIC-Reference.md): the sister machine, with a wider display, more memory, a second
+  keyword table and a disk drive, but without the financial functions.
 - [PC-1403-ROM](https://github.com/tinue/PC-1403-ROM): the ROM dumps of the family.
 - [PC-1403-Ref](https://github.com/tinue/PC-1403-Ref): hardware and firmware reference for the SC61860 pocket
   computers.
