@@ -26,7 +26,7 @@ the **CE-126P** and the disk commands of the **CE-140F**. Each command links to 
 ### Program editing and memory
 | Command | Purpose |
 |---------|---------|
-| [CLEAR](PC-1403-BASIC-Reference.md#clear) | Erase all variables except A–Z |
+| [CLEAR](PC-1403-BASIC-Reference.md#clear) | Erase all variables |
 | [DELETE](PC-1403-BASIC-Reference.md#delete) | Delete program lines |
 | [LIST](PC-1403-BASIC-Reference.md#list) | Show the program |
 | [MEM](PC-1403-BASIC-Reference.md#mem) | Free bytes in the program/data area |
@@ -67,7 +67,7 @@ the **CE-126P** and the disk commands of the **CE-140F**. Each command links to 
 | [CUR](PC-1403-BASIC-Reference.md#cur) | Cube root |
 | [EXP](PC-1403-BASIC-Reference.md#exp) | e to the power x |
 | [FACT](PC-1403-BASIC-Reference.md#fact) | Factorial |
-| [INT](PC-1403-BASIC-Reference.md#int) | Integer part |
+| [INT](PC-1403-BASIC-Reference.md#int) | Largest integer not above x |
 | [LN](PC-1403-BASIC-Reference.md#ln) | Natural logarithm |
 | [LOG](PC-1403-BASIC-Reference.md#log) | Logarithm to base 10 |
 | [MDF](PC-1403-BASIC-Reference.md#mdf) | Round to the USING decimals |

@@ -218,8 +218,9 @@ parts of other statements (`FOR`, `IF`, `OPEN`, `NAME`, `COPY`); at the start of
 - **Format:** `<x> AND <y>` · `<x> OR <y>` · `<x> XOR <y>` · `NOT <x>` — **Abbr.** `AN.`, `NO.`, `X.` — **See also:** [Operators and precedence](#operators-and-precedence)
 - **Purpose:** Bitwise logic on 16-bit integers. In conditions they combine comparisons:
   `IF A>0 AND B>0 THEN 100`.
-- **Remarks:** `17 OR 22` = 23; `5 XOR 3` = 6; `NOT 1` = −2, not 0 (write `A=0` rather than `NOT A`). `XOR`
-  binds like `AND` and `OR` [ROM 08:4CDD](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L2808).
+- **Remarks:** `17 OR 22` = 23; `5 XOR 3` = 6; `NOT 1` = −2, not 0 (write `A=0` rather than `NOT A`).
+  `IF NOT (X=2)` is never true, because `NOT` of a false comparison is −1 and `IF` takes only numbers above 0 as true:
+  write `IF X<>2`. `XOR` binds like `AND` and `OR` [ROM 08:4CDD](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L2808).
 
 #### AREAD
 - **Format:** `AREAD <variable>` — **Abbr.** `A.` — **See also:** INPUT, [Labels and the DEF key](#labels-and-the-def-key)
@@ -359,7 +360,9 @@ CSAVE "PRO3","SECRET"
 
 - **Remarks:** A password-protected program can be loaded by anyone but listed and changed only after `PASS` with
   the password. If the program in memory has a password, or there is no program, `CSAVE` saves nothing.
-  Rewind and check the recording with `CLOAD?`.
+  Rewind and check the recording with `CLOAD?`. If `CLOAD?` gives ERROR 8 for every recording of one program, its length
+  can be the reason: the ROM can't read back certain programs that fill their 120-byte tape blocks exactly. Make the
+  program a little longer or shorter and save it again.
 
 #### CSAVE M
 - **Format:** `CSAVE M ["<name>";]<start>,<end>` — **Abbr.** `CS.M` — **See also:** CLOAD M, CALL, [Machine code from BASIC](#machine-code-from-basic)
@@ -395,8 +398,8 @@ CSAVE M "MUSIC";&E030,&E1FF
 
 #### DECI
 - **Format:** `DECI <hex digits>` · `DECI(<x>)` — **Abbr.** `DEC.` — **See also:** HEX
-- **Purpose:** Reads hexadecimal digits as a number, like `&`: `DECI FF` is 255. As a function it turns a
-  value shown by `HEX` back into its decimal form<sup>[v10](#v10)</sup> [ROM 08:5CBA](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L6849).
+- **Purpose:** Reads hexadecimal digits as a number, like `&`: `DECI FF` is 255. With
+  parentheses, the decimal digits of the value are read as hexadecimal ones: `DECI(100)` is 256<sup>[v10](#v10)</sup> [ROM 08:5CBA](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L6849).
 
 #### DEG
 - **Format:** `DEG <d.mmss>` — **Abbr.** none (`DE.` is DEGREE) — **See also:** DMS
@@ -431,7 +434,8 @@ DELETE 100,
 10 DIM B(10), C$(4,4)*10
 ```
 
-- **Remarks:** An array cannot be dimensioned twice (ERROR 3): when a program is restarted with `GOTO` or DEF,
+- **Remarks:** `DIM A` is also ERROR 3 after an element such as `A(1)` has been used without `DIM`; `CLEAR` helps. An
+  array cannot be dimensioned twice (ERROR 3): when a program is restarted with `GOTO` or DEF,
   `CLEAR` first. `DIM B(256)` is ERROR 3. A two-dimensional `DIM Z$(2,3)*10` costs 7 + 3·4·10 = 127 bytes.
 
 #### DMS
@@ -473,7 +477,7 @@ DELETE 100,
 
 #### FACT
 - **Format:** `FACT <n>` — **Abbr.** `FA.`
-- **Purpose:** Factorial. `FACT 5` is 120.
+- **Purpose:** Factorial. `FACT 5` is 120. n is an integer 0–69, else ERROR 2.
 
 #### FILES
 - **Format:** `FILES ["X:[<name>]"]` — **Abbr.** `FI.` — **See also:** LFILES, DSKF
@@ -529,11 +533,13 @@ DELETE 100,
   `HTN 1` is 0.761594156.
 
 #### HEX
-- **Format:** `HEX <n>` — **Abbr.** `H.` — **See also:** DECI
-- **Purpose:** Shows an integer in hexadecimal: `PRINT HEX 255` shows `FF`. Up to 10 hex digits; a negative
-  number appears as its 40-bit two's complement (leading `F`).
-- **Remarks:** The result keeps its decimal value: as soon as it is used in a further operation it is turned
-  back into the number<sup>[v10](#v10)</sup> [ROM 08:4A47](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L1825). A fraction or |n| ≥ 10^10 is ERROR 2.
+- **Format:** `HEX <digits>` · `HEX(<x>)` — **Abbr.** `H.` — **See also:** DECI
+- **Purpose:** Shows an integer in hexadecimal: `PRINT HEX 255` shows `FF.`, with the decimal point of a number. Up to
+  10 hex digits; a negative number appears as its 40-bit two's complement: `HEX(-1)` is `FFFFFFFFFF.`.
+- **Remarks:** A variable, a negative number or an expression must stand in parentheses: `HEX(A)`. `HEX A` is ERROR 1.
+  The result keeps its decimal value: as soon as it is used in a further operation it is turned
+  back into the number<sup>[v10](#v10)</sup> [ROM 08:4A47](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L1825). `HEX(x)` with a fraction
+  or |x| ≥ 10^10 is ERROR 2.
 
 ---
 
@@ -541,8 +547,8 @@ DELETE 100,
 
 #### IF … THEN
 - **Format:** `IF <condition> THEN <statement> | <line>` · `IF <condition> <statement>` — **Abbr.** `T.` (THEN) — **See also:** GOTO
-- **Purpose:** Executes the statement after THEN only when the condition is true (a value above 0). There is no
-  ELSE.
+- **Purpose:** Executes the statement after THEN and the rest of the line only when the condition is true (a value
+  above 0). There is no ELSE.
 
 ```
 20 IF A$="Y" THEN 50
@@ -550,7 +556,8 @@ DELETE 100,
 ```
 
 - **Remarks:** Program only. An assignment after THEN needs `LET`. The statement after THEN may be another `IF`.
-  Unless the THEN part jumps, the next statements on the same line run whether the condition is true or not.
+  When the condition is false, the whole rest of the line is skipped and the program goes on with the next line
+  [ROM 08:7465](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L12371).
 
 #### INIT
 - **Format:** `INIT "X:"` · `INIT "Y:"` — **Abbr.** `INI.` — **See also:** FILES
@@ -583,12 +590,17 @@ DELETE 100,
 40 INPUT "X=?";X,"Y=?";Y
 ```
 
+- **Remarks:** **ENTER** alone also skips the rest of the line. In line 40, **ENTER** at `X=?` means that `Y=?` is never
+  asked. Where an answer may be left out, give each `INPUT` a line of its own.
+
 #### INPUT#
 - **Format:** `INPUT# ["<name>";]<var list>` (tape) · `INPUT #<n>,<var list>` (disk) — **Abbr.** `I.#` — **See also:** PRINT#, OPEN, EOF
 - **Purpose:** Reads variables from a data file.
   - **Tape:** reads a file written by `PRINT#` into the listed variables. `D*` fills `D` to `Z` and `A(27)` and up;
     `A(10)*` fills from `A(10)` on; `B(*)` fills the whole array `B`. Simple variables and arrays must exist
     (assign them or `DIM` them first), and their types and string lengths must match the file.
+    A value saved from a fixed variable (`A`) can't be read into a simple one (`AB`), or the other way round (ERROR 8).
+    What was saved with `D*` must be read with `D*`, and what was saved with `D,E,F` with single names.
   - **Disk:** reads items of the open file `n` (2–7, opened `FOR INPUT`). Variables may be fixed, simple, array
     elements or whole arrays (`B(*)`). Numbers are separated by `,`, space or CR LF; strings by `,` or CR LF; leading
     spaces are skipped; a string in quotes may contain commas.
@@ -604,7 +616,7 @@ INPUT# "DATA1";A,B,X,Y
 
 #### INT
 - **Format:** `INT <x>` — **Abbr.** none
-- **Purpose:** The integer part. `INT PI` is 3.
+- **Purpose:** The largest integer not above x. `INT PI` is 3, `INT -2.5` is −3.
 
 ---
 
@@ -629,7 +641,7 @@ INPUT# "DATA1";A,B,X,Y
 - **Purpose:** Number of characters. `LEN "ABCDEF"` is 6.
 
 #### LET
-- **Format:** `[LET] <var>=<expression>` — **Abbr.** `LE.`
+- **Format:** `[LET] <var>=<expression>[,<var>=<expression>…]` — **Abbr.** `LE.`
 - **Purpose:** Assigns a value. `LET` may be left out, except after `THEN`. Number and string types must match
   (use `STR$` and `VAL` to convert).
 
@@ -688,10 +700,11 @@ LOAD "X:TEST"
 - **Purpose:** Logarithm to base 10. `LOG 100` is 2.
 
 #### LPRINT
-- **Format:** `LPRINT <item>` · `LPRINT <item>,<item>` · `LPRINT <item>;<item>;…` · `LPRINT` — **Abbr.** `LP.` — **See also:** PRINT, USING
+- **Format:** `LPRINT <item>` · `LPRINT <item>,<item>` · `LPRINT <item>;<item>;…` — **Abbr.** `LP.` — **See also:** PRINT, USING
 - **Purpose:** Prints on the CE-126P (24 columns). One item: number right-aligned, string left-aligned. Two items
   with `,`: two 12-column halves. Items with `;`: packed from the left, wrapped after 24 columns (at most 96
-  characters). `LPRINT` alone feeds one line. No wait follows.
+  characters). No wait follows.
+- **Remarks:** `LPRINT` without an item is ERROR 1; `LPRINT " "` prints an empty line.
 
 ---
 
@@ -919,7 +932,7 @@ RENUM 100,50,10
   [Errors of RENUM](PC-1403-Error-Codes.md#errors-of-renum).
 
 #### RESTORE
-- **Format:** `RESTORE [<line>]` — **Abbr.** `RES.` — **See also:** READ, DATA
+- **Format:** `RESTORE [<line> | "<label>"]` — **Abbr.** `RES.` — **See also:** READ, DATA
 - **Purpose:** Resets the `DATA` pointer to the first `DATA` of the program, or of the given line.
 - **Remarks:** Program only. Line `n` must exist (else ERROR 4), and the next `READ` starts with the `DATA` of line
   `n` itself (or the first DATA line after it)<sup>[v3](#v3)</sup> [ROM 08:740D](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L12271).
@@ -1034,8 +1047,9 @@ SAVE "X:TEST"
 
 #### USING
 - **Format:** `USING ["<mask>"]` · as a clause: `PRINT USING "<mask>";…`, `PAUSE USING …`, `LPRINT USING …` — **Abbr.** `U.` — **See also:** MDF, [Formatting output](#formatting-output)
-- **Purpose:** Sets the output format for all following `PRINT`, `PAUSE` and `LPRINT` output, until the next `USING`.
-  `USING` alone cancels it; `RUN` cancels it too.
+- **Purpose:** Sets the output format for all following `PRINT`, `PAUSE` and `LPRINT` output, until it is replaced.
+  `USING` alone cancels it; `RUN` cancels it too. The formats for numbers and strings are
+  replaced separately, see [Formatting output](#formatting-output).
 
 ```
 10 USING "####.##"
@@ -1075,7 +1089,7 @@ See [AND / OR / NOT / XOR](#and--or--not--xor).
 ## Formatting output
 
 `USING` sets a mask for `PRINT`, `PAUSE` and `LPRINT`. The mask may be a string constant or a string variable,
-and it stays in force until the next `USING` or `RUN`.
+and it stays in force until it is replaced or until `RUN`.
 
 | Character | Meaning |
 |-----------|---------|
@@ -1097,6 +1111,10 @@ and it stays in force until the next `USING` or `RUN`.
 * A mask can hold several fields. Each switch between `#` and `&` characters starts the field for the next item:
   `"###.##&&"` is a number field followed by a string field.
 * A numeric mask is ignored for a string, and a string mask for a number.
+* The formats for numbers and for strings are kept separately. After `USING "##.##"` and `PRINT USING "&&&";"ABCDE"`,
+  `PRINT 5` still shows `5.00`, and `PRINT 100` is ERROR 7. `USING` alone removes both.
+* With `PRINT A,B` each number has only 12 columns. Decimals that don't fit are dropped without an error: after
+  `USING "#######.######"`, `PRINT 1.23456,2.5` shows `1.2345` and `2.5000`.
 * A value that does not fit is ERROR 7. A malformed mask (another character, or `#`, `.`, `^` in a wrong order)
   is ERROR 1 when the `USING` statement runs<sup>[v11](#v11)</sup>.
 
@@ -1372,9 +1390,10 @@ checksum are not read).
 
 <a id="v10"></a>
 **v10 — HEX and DECI.** `HEX` shows up to 10 hex digits, negative numbers as 40-bit two's complement, and the result is
-turned back into its value when used further. `DECI` followed by hex digits reads them like `&`.
+turned back into its value when used further. A variable or a negative number needs parentheses.
+`DECI` followed by hex digits reads them like `&`.
 [ROM 08:4A47](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L1825) [ROM 08:5CBA](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L6849) [ROM 08:5227](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L4191).
-*Test:* `PRINT HEX 255`, `PRINT HEX -1`, `PRINT HEX 255+1`, `PRINT DECI FF`.
+*Test:* `PRINT HEX 255`, `PRINT HEX(-1)`, `PRINT HEX 255+1`, `PRINT DECI FF`.
 
 <a id="v11"></a>
 **v11 — A bad USING mask is ERROR 1**, not ERROR 7 as the manual says; ERROR 7 is only a value that does not fit.
