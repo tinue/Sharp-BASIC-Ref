@@ -2,12 +2,12 @@
 
 → [README](README.md) · [PC-1500 Command Index](PC-1500-Command-Index.md) · [PC-1600 Command Index](PC-1600-Command-Index.md)
 
-Every BASIC keyword of the Sharp PC-1500 (with CE-150 and CE-158), PC-1600, PC-1403/1403H and PC-1401/1402, with
-its keyboard abbreviation and the token code the ROM stores in a program line. The PC-1500 and PC-1600
+Every BASIC keyword of the Sharp PC-1500 (with CE-150 and CE-158), PC-1600, PC-1403/1403H, PC-1401/1402 and
+PC-1421, with its keyboard abbreviation and the token code the ROM stores in a program line. The PC-1500 and PC-1600
 store every keyword as two code bytes, high byte first: `PRINT` is `F0 97`. The PC-1403 stores most
 keywords as one byte (`PRINT` is `DE`) and the keywords of its second table as two bytes, the prefix
 `EF` first (`RENUM` is `EF A8`). The PC-1401 and PC-1402 store every keyword as one byte, with the
-PC-1403's codes.
+PC-1403's codes; so does the PC-1421, except for `MDF`, and it adds codes of its own.
 
 **Abbreviation:** the shortest prefix the ROM accepts when it is followed by a dot (`P.` for
 `PRINT`). An empty cell means the keyword has no shorter form.
@@ -43,6 +43,7 @@ To add a BASIC dialect, add a table and a row in the Sets table.
 | `PC1600_SET` | `Ce150`, `Ce158`, `Pc1600` |
 | `PC1403_SET` | `Pc1403` |
 | `PC1401_SET` | `Pc1401` |
+| `PC1421_SET` | `Pc1421` |
 
 ## Table `Pc1500`: PC-1500 core BASIC
 
@@ -680,6 +681,165 @@ Each keyword is described in the [PC-1403 BASIC Reference](PC-1403-BASIC-Referen
 | `STR$` | `STR` | A9 | Function |  |
 | `STEP` | `STE` | D1 | Modifier |  |
 | `SQU` |  | 88 | Function |  |
+| `THEN` | `T` | D2 | Modifier |  |
+| `TAN` | `TA` | 97 | Function |  |
+| `TRON` | `TR` | C7 | Statement |  |
+| `TROFF` | `TROF` | C8 | Statement |  |
+| `TO` |  | D0 | Modifier |  |
+| `TEN` | `TE` | 86 | Function |  |
+| `USING` | `U` | CA | Statement |  |
+| `VAL` | `V` | A5 | Function |  |
+| `WAIT` | `W` | C5 | Statement |  |
+
+## Table `Pc1421`: PC-1421 BASIC
+
+The built-in BASIC of the PC-1421, the financial model of the family (also sold as the EL-5510). Its keyword table
+holds 118 keywords with one-byte tokens 81–F9. 91 of them are also in the PC-1403's table, with the same codes
+except `MDF`. The other 27 belong to the financial functions and `ERASE`. There is no second table: the code EF is
+not a prefix here but the token of `FV`. The PC-1403's `MERGE`, `OPEN`, `CLOSE`, `SAVE`, `LOAD` and `CHAIN` are
+missing, and so are the 17 words of its second table.
+
+Sources: names, codes and order from the keyword table at C0CF–C456 of the BASIC ROM
+([`dumps/pc1421/bas-1421.rom`](https://github.com/tinue/PC-1403-ROM/tree/main/dumps/pc1421)), the rules from the
+tokenizer (ROM D378); the abbreviations typed in the Calc-U-1403 emulator on a PC-1421
+and read back in PRO mode; what the 27 new words do from their routines in the ROM and chapter 6 of the instruction
+manual.
+
+118 keywords.
+
+* **Abbreviations:** the rule is the PC-1403's: a dot takes the first keyword in the table that starts with the
+  letters typed. The new words stand between the old ones, and among the old keywords this changes only `SIN`: it
+  has no abbreviation here, because `SI.` is `SINTE`.
+* **A point behind SIN or INT:** `SINTE` and `INTE` stand before `SIN` and `INT` in the table, so the point counts
+  as an abbreviation dot even when a number was meant: `SIN .5` is stored as `SINTE 5` and `INT .7` as `INTE 7`.
+  Type `SIN 0.5`.
+* **No longest match** and **blanks inside keywords** as on the PC-1403: `TOTAL` is stored as `TO` + `TAL`. The new
+  short words make this more frequent: `AMU` is stored as `A` + `MU`.
+* **`DAYSI` and `DAYSII`** end in the Roman numerals I and II, which are characters of their own (7B, 7C) in the
+  keyword table. The letters D A Y S I typed one by one stay five letters. The words come from their keys,
+  **SHIFT** **0** and **SHIFT** **+/−**, or for `DAYSI` from `DAY.`; `DAYSII` has no abbreviation. This table
+  writes them with the letter I.
+* **`n` and `i`:** the number of periods and the interest rate are variables with a lower-case letter as name,
+  stored as the single bytes 6E and 69. They are not in the keyword table, so they have no row. They come from the
+  keys **n** and **i**; typed as letters, `N` and `I` are the ordinary variables.
+* **Kind:** the financial variables (`PV`, `FV`, `PMT`, `NPV`, `IRR`, `CST`, `SEL`, `MAR`, `MU`, `PRN`, `INTE`,
+  `BAL`, `SPRN`, `SINTE`) and the arrays `NI` and `CFI` are listed as functions, because they stand for a value in
+  an expression. They can also be assigned to, as in `PV=1000`. `FIN` is a modifier: it is accepted only behind
+  `ERASE`.
+
+The new words are described in the [PC-1421 BASIC Reference](PC-1421-BASIC-Reference.md#command-dictionary).
+
+| Keyword | Abbrev | Code | Kind | Notes |
+|---------|--------|------|------|-------|
+| `AREAD` | `A` | E1 | Statement |  |
+| `AND` | `AN` | A1 | Operator |  |
+| `ABS` | `AB` | 99 | Function |  |
+| `ATN` | `AT` | 9F | Function |  |
+| `ASN` | `AS` | 9D | Function |  |
+| `ACS` | `AC` | 9E | Function |  |
+| `ASC` |  | A4 | Function |  |
+| `AHS` | `AH` | 8D | Function |  |
+| `AHC` |  | 8E | Function |  |
+| `AHT` |  | 8F | Function |  |
+| `ACC` |  | B8 | Statement | PC-1421 only; `AC.` is `ACS` |
+| `AMRT` | `AM` | B9 | Statement | PC-1421 only |
+| `APR` | `AP` | BD | Function | PC-1421 only |
+| `BEEP` | `B` | C4 | Statement |  |
+| `BAL` | `BA` | F5 | Function | PC-1421 only; value |
+| `BGNON` | `BG` | CE | Statement | PC-1421 only |
+| `BGNOFF` | `BGNOF` | CF | Statement | PC-1421 only; `BGN.` is `BGNON` |
+| `CONT` | `C` | B2 | Statement |  |
+| `CLEAR` | `CL` | C9 | Statement |  |
+| `CLOAD` | `CLO` | B7 | Statement |  |
+| `CSAVE` | `CS` | B6 | Statement |  |
+| `COS` |  | 96 | Function | `CO.` is `CONT` |
+| `CHR$` | `CH` | A8 | Function |  |
+| `CUR` | `CU` | 89 | Function |  |
+| `CALL` | `CA` | CC | Statement |  |
+| `COMP` | `COM` | BA | Function | PC-1421 only; `CO.` is `CONT` |
+| `CST` |  | EA | Function | PC-1421 only; value; `CS.` is `CSAVE` |
+| `CFI` | `CF` | F9 | Function | PC-1421 only; array of the cash flows; the **CFi** key |
+| `DIM` | `D` | CB | Statement |  |
+| `DEGREE` | `DE` | C1 | Statement |  |
+| `DEG` |  | 9B | Function | `DE.` is `DEGREE` |
+| `DMS` | `DM` | 9C | Function |  |
+| `DECI` | `DEC` | 84 | Function |  |
+| `DATA` | `DA` | DC | Statement |  |
+| `DAYSI` | `DAY` | BE | Function | PC-1421 only; the key **SHIFT** **0**; not the letters DAYSI, see above |
+| `DAYSII` |  | BF | Function | PC-1421 only; the key **SHIFT** **+/−**; `DAYS.` is `DAYSI`, see above |
+| `END` | `E` | D8 | Statement |  |
+| `EXP` | `EX` | 93 | Function |  |
+| `EFF` | `EF` | BC | Function | PC-1421 only |
+| `ERASE` | `ER` | E5 | Statement | PC-1421 only |
+| `FOR` | `F` | D5 | Statement |  |
+| `FACT` | `FA` | 90 | Function |  |
+| `FV` |  | EF | Function | PC-1421 only; value; `F.` is `FOR` |
+| `FIN` | `FI` | E6 | Modifier | PC-1421 only; in `ERASE FIN` |
+| `GOTO` | `G` | C6 | Statement |  |
+| `GOSUB` | `GOS` | E0 | Statement |  |
+| `GRAD` | `GR` | C3 | Statement |  |
+| `HEX` | `H` | 85 | Function |  |
+| `HSN` | `HS` | 8A | Function |  |
+| `HCS` | `HC` | 8B | Function |  |
+| `HTN` | `HT` | 8C | Function |  |
+| `INPUT` | `I` | DF | Statement |  |
+| `IF` |  | D4 | Statement |  |
+| `INTE` | `INT` | F4 | Function | PC-1421 only; value |
+| `IRR` | `IR` | F2 | Function | PC-1421 only; value |
+| `INT` |  | 98 | Function | `INT.` is `INTE` |
+| `INKEY$` | `INK` | AD | Function |  |
+| `LIST` | `L` | B4 | Statement |  |
+| `LLIST` | `LL` | B5 | Statement |  |
+| `LPRINT` | `LP` | E2 | Statement |  |
+| `LOG` | `LO` | 92 | Function |  |
+| `LN` |  | 91 | Function |  |
+| `LET` | `LE` | D6 | Statement |  |
+| `LEN` |  | A6 | Function |  |
+| `LEFT$` | `LEF` | AB | Function |  |
+| `MEM` | `M` | AF | Function |  |
+| `MID$` | `MI` | AA | Function |  |
+| `MAR` | `MA` | EC | Function | PC-1421 only; value |
+| `MU` |  | ED | Function | PC-1421 only; value; `M.` is `MEM` |
+| `MDF` | `MD` | BB | Function | code 80 on the PC-1403 |
+| `NEXT` | `N` | D9 | Statement |  |
+| `NOT` | `NO` | A3 | Operator |  |
+| `NEW` |  | B1 | Statement |  |
+| `NPV` | `NP` | F1 | Function | PC-1421 only; value |
+| `NI` |  | F8 | Function | PC-1421 only; array of the counts; the keys **SHIFT** **CFi**; `N.` is `NEXT` |
+| `ON` | `O` | D3 | Statement |  |
+| `OR` |  | A2 | Operator |  |
+| `PRINT` | `P` | DE | Statement |  |
+| `PASS` | `PA` | B3 | Statement |  |
+| `PI` |  | AE | Function |  |
+| `POL` | `PO` | 82 | Function |  |
+| `PEEK` | `PE` | A7 | Function |  |
+| `POKE` | `POK` | CD | Statement |  |
+| `PAUSE` | `PAU` | DD | Statement |  |
+| `PV` |  | EE | Function | PC-1421 only; value; `P.` is `PRINT` |
+| `PMT` | `PM` | F0 | Function | PC-1421 only; value |
+| `PRN` |  | F3 | Function | PC-1421 only; value; `PR.` is `PRINT` |
+| `RUN` | `R` | B0 | Statement |  |
+| `RETURN` | `RE` | E3 | Statement |  |
+| `READ` | `REA` | DB | Statement |  |
+| `RESTORE` | `RES` | E4 | Statement |  |
+| `RND` | `RN` | A0 | Function |  |
+| `RANDOM` | `RA` | C0 | Statement |  |
+| `RIGHT$` | `RI` | AC | Function |  |
+| `RADIAN` | `RAD` | C2 | Statement |  |
+| `REM` |  | D7 | Statement |  |
+| `REC` |  | 81 | Function |  |
+| `ROT` | `RO` | 83 | Operator | binary: `x ROT n` is the n-th root of x |
+| `RCP` | `RC` | 87 | Function |  |
+| `STOP` | `S` | DA | Statement |  |
+| `SQR` | `SQ` | 94 | Function |  |
+| `SGN` | `SG` | 9A | Function |  |
+| `STR$` | `STR` | A9 | Function |  |
+| `STEP` | `STE` | D1 | Modifier |  |
+| `SQU` |  | 88 | Function |  |
+| `SEL` | `SE` | EB | Function | PC-1421 only; value |
+| `SPRN` | `SP` | F6 | Function | PC-1421 only; value |
+| `SINTE` | `SI` | F7 | Function | PC-1421 only; value |
+| `SIN` |  | 95 | Function | `SI.` and `SIN.` are `SINTE` |
 | `THEN` | `T` | D2 | Modifier |  |
 | `TAN` | `TA` | 97 | Function |  |
 | `TRON` | `TR` | C7 | Statement |  |

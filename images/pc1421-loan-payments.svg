@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="330" viewBox="0 0 560 330" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<rect width="560" height="330" fill="#ffffff"/>
+<text x="280" y="20" text-anchor="middle" fill="#222" font-weight="bold">n=4, i=2, PV=1000, FV=0</text>
+<rect x="150" y="86" width="90" height="18" fill="#dde3ea"/>
+<text x="195" y="99" text-anchor="middle" fill="#555" font-size="11">period 1</text>
+<rect x="240" y="86" width="90" height="18" fill="#eef1f5"/>
+<text x="285" y="99" text-anchor="middle" fill="#555" font-size="11">period 2</text>
+<rect x="330" y="86" width="90" height="18" fill="#dde3ea"/>
+<text x="375" y="99" text-anchor="middle" fill="#555" font-size="11">period 3</text>
+<rect x="420" y="86" width="90" height="18" fill="#eef1f5"/>
+<text x="465" y="99" text-anchor="middle" fill="#555" font-size="11">period 4</text>
+<text x="14" y="93" text-anchor="start" fill="#222" font-weight="bold">BGNOFF</text>
+<text x="14" y="108" text-anchor="start" fill="#555" font-size="11">payments</text>
+<text x="14" y="122" text-anchor="start" fill="#555" font-size="11">at the end</text>
+<line x1="150" y1="85" x2="150" y2="54" stroke="#5b7a5e" stroke-width="2.5"/>
+<path d="M145,56 L155,56 L150,48 Z" fill="#5b7a5e"/>
+<text x="160" y="58" text-anchor="start" fill="#5b7a5e">+1000 received</text>
+<line x1="240" y1="105" x2="240" y2="135" stroke="#b3261e" stroke-width="2.5"/>
+<path d="M235,133 L245,133 L240,141 Z" fill="#b3261e"/>
+<text x="240" y="156" text-anchor="middle" fill="#b3261e">−262.62</text>
+<line x1="330" y1="105" x2="330" y2="135" stroke="#b3261e" stroke-width="2.5"/>
+<path d="M325,133 L335,133 L330,141 Z" fill="#b3261e"/>
+<text x="330" y="156" text-anchor="middle" fill="#b3261e">−262.62</text>
+<line x1="420" y1="105" x2="420" y2="135" stroke="#b3261e" stroke-width="2.5"/>
+<path d="M415,133 L425,133 L420,141 Z" fill="#b3261e"/>
+<text x="420" y="156" text-anchor="middle" fill="#b3261e">−262.62</text>
+<line x1="510" y1="105" x2="510" y2="135" stroke="#b3261e" stroke-width="2.5"/>
+<path d="M505,133 L515,133 L510,141 Z" fill="#b3261e"/>
+<text x="510" y="156" text-anchor="middle" fill="#b3261e">−262.62</text>
+<rect x="150" y="231" width="90" height="18" fill="#dde3ea"/>
+<text x="195" y="244" text-anchor="middle" fill="#555" font-size="11">period 1</text>
+<rect x="240" y="231" width="90" height="18" fill="#eef1f5"/>
+<text x="285" y="244" text-anchor="middle" fill="#555" font-size="11">period 2</text>
+<rect x="330" y="231" width="90" height="18" fill="#dde3ea"/>
+<text x="375" y="244" text-anchor="middle" fill="#555" font-size="11">period 3</text>
+<rect x="420" y="231" width="90" height="18" fill="#eef1f5"/>
+<text x="465" y="244" text-anchor="middle" fill="#555" font-size="11">period 4</text>
+<text x="14" y="238" text-anchor="start" fill="#222" font-weight="bold">BGNON</text>
+<text x="14" y="253" text-anchor="start" fill="#555" font-size="11">payments</text>
+<text x="14" y="267" text-anchor="start" fill="#555" font-size="11">at the beginning</text>
+<line x1="150" y1="230" x2="150" y2="199" stroke="#5b7a5e" stroke-width="2.5"/>
+<path d="M145,201 L155,201 L150,193 Z" fill="#5b7a5e"/>
+<text x="160" y="203" text-anchor="start" fill="#5b7a5e">+1000 received</text>
+<line x1="150" y1="250" x2="150" y2="280" stroke="#b3261e" stroke-width="2.5"/>
+<path d="M145,278 L155,278 L150,286 Z" fill="#b3261e"/>
+<text x="150" y="301" text-anchor="middle" fill="#b3261e">−257.47</text>
+<line x1="240" y1="250" x2="240" y2="280" stroke="#b3261e" stroke-width="2.5"/>
+<path d="M235,278 L245,278 L240,286 Z" fill="#b3261e"/>
+<text x="240" y="301" text-anchor="middle" fill="#b3261e">−257.47</text>
+<line x1="330" y1="250" x2="330" y2="280" stroke="#b3261e" stroke-width="2.5"/>
+<path d="M325,278 L335,278 L330,286 Z" fill="#b3261e"/>
+<text x="330" y="301" text-anchor="middle" fill="#b3261e">−257.47</text>
+<line x1="420" y1="250" x2="420" y2="280" stroke="#b3261e" stroke-width="2.5"/>
+<path d="M415,278 L425,278 L420,286 Z" fill="#b3261e"/>
+<text x="420" y="301" text-anchor="middle" fill="#b3261e">−257.47</text>
+<text x="150" y="322" text-anchor="middle" fill="#555" font-size="11">time 0</text>
+<text x="240" y="322" text-anchor="middle" fill="#555" font-size="11">1</text>
+<text x="330" y="322" text-anchor="middle" fill="#555" font-size="11">2</text>
+<text x="420" y="322" text-anchor="middle" fill="#555" font-size="11">3</text>
+<text x="510" y="322" text-anchor="middle" fill="#555" font-size="11">4</text>
+</svg>
