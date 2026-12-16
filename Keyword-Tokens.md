@@ -2,12 +2,13 @@
 
 → [README](README.md) · [PC-1500 Command Index](PC-1500-Command-Index.md) · [PC-1600 Command Index](PC-1600-Command-Index.md) · [PC-1403 Command Index](PC-1403-Command-Index.md) · [PC-1401/1402/1421 Command Index](PC-1401-Command-Index.md)
 
-Every BASIC keyword of the Sharp PC-1500 (with CE-150 and CE-158), PC-1600, PC-1403/1403H, PC-1401/1402 and
-PC-1421, with its keyboard abbreviation and the token code the ROM stores in a program line. The PC-1500 and PC-1600
+Every BASIC keyword of the Sharp PC-1500 (with CE-150 and CE-158), PC-1600, PC-1403/1403H, PC-1401/1402,
+PC-1421 and PC-1360, with its keyboard abbreviation and the token code the ROM stores in a program line. The PC-1500 and PC-1600
 store every keyword as two code bytes, high byte first: `PRINT` is `F0 97`. The PC-1403 stores most
 keywords as one byte (`PRINT` is `DE`) and the keywords of its second table as two bytes, the prefix
 `EF` first (`RENUM` is `EF A8`). The PC-1401 and PC-1402 store every keyword as one byte, with the
-PC-1403's codes; so does the PC-1421, except for `MDF`, and it adds codes of its own.
+PC-1403's codes; so does the PC-1421, except for `MDF`, and it adds codes of its own. The PC-1360 stores every
+keyword as two bytes, the prefix `FE` first (`PRINT` is `FE 60`).
 
 **Abbreviation:** the shortest prefix the ROM accepts when it is followed by a dot (`P.` for
 `PRINT`). An empty cell means the keyword has no shorter form.
@@ -44,6 +45,8 @@ To add a BASIC dialect, add a table and a row in the Sets table.
 | `PC1403_SET` | `Pc1403` |
 | `PC1401_SET` | `Pc1401` |
 | `PC1421_SET` | `Pc1421` |
+| `PC1360_SET` | `Pc1360` |
+| `PC1360K_SET` | `Pc1360`, `Pc1360K` |
 
 ## Table `Pc1500`: PC-1500 core BASIC
 
@@ -850,3 +853,184 @@ The keywords are described in the [PC-1401/1402/1421 BASIC Reference](PC-1401-BA
 | `USING` | `U` | CA | Statement |  |
 | `VAL` | `V` | A5 | Function |  |
 | `WAIT` | `W` | C5 | Statement |  |
+
+## Table `Pc1360`: PC-1360 BASIC
+
+The built-in BASIC of the PC-1360. It stores every keyword as two bytes, the prefix `FE` first and then the code:
+`PRINT` is `FE 60`. The keyword table in ROM bank 0 holds 132 records; 124 of them are the PC-1360's keywords,
+below, and 8 count only on the kanji model, in the table `Pc1360K`. The rows are in the ROM's table order, which
+decides the abbreviations. Only the token list is written so far; there is no PC-1360 BASIC reference yet.
+
+Sources: names, codes, order and record classes from the keyword table [ROM B0:58E9](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1360/PC1360-B0.asm#L4424), with its index by
+first letter (B0:56B5) and by code (B0:56E9); the rules from the tokenizer [ROM B0:548A](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1360/PC1360-B0.asm#L3852) and its keyword
+search [ROM B0:55ED](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1360/PC1360-B0.asm#L4087). The tables are the same, byte for byte apart from three handler addresses, in ROM
+versions 2 and 5. Codes cross-checked against PC-1403-Ref `Shared/data/tokens-ext-fe.csv` (no difference). No
+emulator runs the PC-1360 yet: the abbreviations are worked out from the table order by the tokenizer's rule, not typed
+on the machine.
+
+124 keywords.
+
+* **Abbreviations:** the tokenizer looks up the first letter in the per-letter index and tries the records of that
+  letter in table order. A dot takes the first record whose name starts with the letters typed so far. So `C.` is
+  `CONT`, `DE.` is `DEGREE` (not `DEG` or `DELETE`), `IN.` is `INPUT`, `RE.` is `RETURN` and `AS.` is `ASC`.
+  `ASN`, `COS`, `INT`, `LEN` and the other words with an empty cell have no abbreviation.
+* **No longest match:** a keyword is taken as soon as its whole name has matched, whatever follows, and blanks inside
+  a keyword are skipped. `TOTAL` is stored as `TO` + `TAL`. Small letters are never a keyword.
+* **`OPEN$`** is the record after `OPEN`, so the search finds `OPEN` first; the tokenizer then turns `OPEN`
+  followed by `$` into `FE E8` [ROM B0:54C2](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1360/PC1360-B0.asm#L3887).
+* **Line numbers:** behind `GOTO`, `GOSUB`, `THEN`, `RESTORE`, `ARUN` and `AUTOGOTO` (and behind each `,` of an
+  `ON ... GOTO` or `ON ... GOSUB` list) a number from 1 to 65279 followed by `,`, `:` or the end of the line is
+  stored as `1F`, high byte, low byte [ROM B0:54E8](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1360/PC1360-B0.asm#L3908). A number followed by anything else stays digits.
+* **Kind:** functions and operators have handler 0000 in their record; `AND`, `OR` and `NOT` are the operators.
+  The statements whose handler is ERROR 1 (10C0: `TO`, `STEP`, `THEN`, `OUTPUT`, `APPEND`, `AS`) are modifiers.
+
+| Keyword | Abbrev | Code | Kind | Notes |
+|---------|--------|------|------|-------|
+| `ASC` | `A` | FED0 | Function |  |
+| `AND` | `AN` | FEA1 | Operator |  |
+| `ABS` | `AB` | FE99 | Function |  |
+| `ATN` | `AT` | FE9F | Function |  |
+| `ASN` |  | FE9D | Function | `AS.` is `ASC` |
+| `ACS` | `AC` | FE9E | Function |  |
+| `AREAD` | `AR` | FE63 | Statement |  |
+| `APPEND` | `AP` | FE72 | Modifier | part of `OPEN` |
+| `AS` |  | FE73 | Modifier | part of `OPEN` and `NAME`; `AS.` is `ASC` |
+| `ARUN` | `ARU` | FE74 | Statement |  |
+| `AUTOGOTO` | `AU` | FE75 | Statement |  |
+| `BEEP` | `B` | FE29 | Statement |  |
+| `BASIC` | `BA` | FE36 | Statement |  |
+| `CONT` | `C` | FE12 | Statement |  |
+| `CONSOLE` | `CONS` | FE24 | Statement |  |
+| `CLEAR` | `CL` | FE2E | Statement |  |
+| `CLOAD` | `CLO` | FE16 | Statement |  |
+| `CSAVE` | `CS` | FE20 | Statement |  |
+| `COS` |  | FE96 | Function | `CO.` is `CONT` |
+| `CHR$` | `CH` | FEF0 | Function |  |
+| `CLOSE` | `CLOS` | FE22 | Statement |  |
+| `CALL` | `CA` | FE31 | Statement |  |
+| `CLS` |  | FE50 | Statement |  |
+| `CHAIN` | `CHA` | FE67 | Statement |  |
+| `CURSOR` | `CU` | FE51 | Statement |  |
+| `COPY` | `COP` | FE3D | Statement |  |
+| `CSIZE` | `CSI` | FE43 | Statement |  |
+| `COLOR` | `COL` | FE44 | Statement |  |
+| `CROTATE` | `CR` | FE6E | Statement |  |
+| `CIRCLE` | `CI` | FE6F | Statement |  |
+| `DIM` | `D` | FE30 | Statement |  |
+| `DEGREE` | `DE` | FE26 | Statement |  |
+| `DEG` |  | FE9B | Function | `DE.` is `DEGREE` |
+| `DMS` | `DM` | FE9C | Function |  |
+| `DATA` | `DA` | FE5E | Statement |  |
+| `DSKF` | `DS` | FEB1 | Function |  |
+| `DELETE` | `DEL` | FE1B | Statement |  |
+| `END` | `E` | FE5A | Statement |  |
+| `EXP` | `EX` | FE93 | Function |  |
+| `EOF` | `EO` | FEB0 | Function |  |
+| `ERASE` | `ER` | FE3A | Statement |  |
+| `FOR` | `F` | FE57 | Statement |  |
+| `FILES` | `FI` | FE1C | Statement |  |
+| `GOTO` | `G` | FE2B | Statement |  |
+| `GOSUB` | `GOS` | FE62 | Statement |  |
+| `GPRINT` | `GP` | FE33 | Statement |  |
+| `GCURSOR` | `GC` | FE68 | Statement |  |
+| `GRAD` | `GR` | FE28 | Statement |  |
+| `GRAPH` | `GRAP` | FE41 | Statement |  |
+| `GLCURSOR` | `GL` | FE6C | Statement |  |
+| `INPUT` | `I` | FE61 | Statement |  |
+| `IF` |  | FE56 | Statement |  |
+| `INT` |  | FE98 | Function | `IN.` is `INPUT` |
+| `INKEY$` | `INK` | FEE9 | Function |  |
+| `INIT` | `INI` | FE1D | Statement |  |
+| `KILL` | `K` | FE3C | Statement |  |
+| `LIST` | `L` | FE14 | Statement |  |
+| `LLIST` | `LL` | FE15 | Statement |  |
+| `LPRINT` | `LP` | FE64 | Statement |  |
+| `LOG` | `LO` | FE92 | Function |  |
+| `LOF` |  | FEB2 | Function |  |
+| `LOC` |  | FEB3 | Function |  |
+| `LN` |  | FE91 | Function |  |
+| `LOAD` | `LOA` | FE18 | Statement |  |
+| `LINE` | `LIN` | FE69 | Statement |  |
+| `LET` | `LE` | FE58 | Statement |  |
+| `LEN` |  | FED2 | Function |  |
+| `LEFT$` | `LEF` | FEEB | Function |  |
+| `LFILES` | `LF` | FE3B | Statement |  |
+| `LTEXT` | `LT` | FE40 | Statement |  |
+| `LF` |  | FE42 | Statement | `LF.` is `LFILES` |
+| `LLINE` | `LLIN` | FE6A | Statement |  |
+| `MEM` | `M` | FEAF | Function |  |
+| `MID$` | `MI` | FEEA | Function |  |
+| `MERGE` | `MER` | FE17 | Statement |  |
+| `MDF` | `MD` | FE80 | Function |  |
+| `NEXT` | `N` | FE5B | Statement |  |
+| `NAME` | `NA` | FE3E | Statement |  |
+| `NOT` | `NO` | FEA3 | Operator |  |
+| `NEW` |  | FE11 | Statement |  |
+| `ON` | `O` | FE55 | Statement |  |
+| `OPEN` | `OP` | FE21 | Statement |  |
+| `OPEN$` |  | FEE8 | Function | typed as `OPEN` followed by `$` |
+| `OR` |  | FEA2 | Operator |  |
+| `OUTPUT` | `OU` | FE71 | Modifier | part of `OPEN` |
+| `PRINT` | `P` | FE60 | Statement |  |
+| `PASS` | `PA` | FE13 | Statement |  |
+| `PI` |  | FEAE | Function |  |
+| `PEEK` | `PE` | FEA4 | Function |  |
+| `POKE` | `PO` | FE32 | Statement |  |
+| `POINT` | `POI` | FEAD | Function |  |
+| `PSET` | `PS` | FE34 | Statement |  |
+| `PRESET` | `PRE` | FE35 | Statement |  |
+| `PAUSE` | `PAU` | FE5F | Statement |  |
+| `PAINT` | `PAI` | FE70 | Statement |  |
+| `RUN` | `R` | FE10 | Statement |  |
+| `RETURN` | `RE` | FE65 | Statement |  |
+| `READ` | `REA` | FE5D | Statement |  |
+| `RESTORE` | `RES` | FE66 | Statement |  |
+| `RND` | `RN` | FEA0 | Function |  |
+| `RANDOM` | `RA` | FE25 | Statement |  |
+| `RIGHT$` | `RI` | FEEC | Function |  |
+| `RADIAN` | `RAD` | FE27 | Statement |  |
+| `REM` |  | FE59 | Statement |  |
+| `RENUM` | `REN` | FE19 | Statement | `RE.` is `RETURN` |
+| `RLINE` | `RL` | FE6B | Statement |  |
+| `STOP` | `S` | FE5C | Statement |  |
+| `SQR` | `SQ` | FE94 | Function |  |
+| `SIN` | `SI` | FE95 | Function |  |
+| `SGN` | `SG` | FE9A | Function |  |
+| `STR$` | `STR` | FEF1 | Function |  |
+| `SAVE` | `SA` | FE23 | Statement |  |
+| `STEP` | `STE` | FE53 | Modifier |  |
+| `SET` | `SE` | FE3F | Statement |  |
+| `SORGN` | `SO` | FE6D | Statement |  |
+| `THEN` | `T` | FE54 | Modifier |  |
+| `TAN` | `TA` | FE97 | Function |  |
+| `TEXT` | `TE` | FE37 | Statement |  |
+| `TRON` | `TR` | FE2C | Statement |  |
+| `TROFF` | `TROF` | FE2D | Statement |  |
+| `TO` |  | FE52 | Modifier |  |
+| `USING` | `U` | FE2F | Statement |  |
+| `VAL` | `V` | FED1 | Function |  |
+| `WAIT` | `W` | FE2A | Statement |  |
+## Table `Pc1360K`: words of the kanji model in the PC-1360 ROM
+
+Eight records of the PC-1360's keyword table carry the class bit b7: the keyword search skips them unless the
+mode flag FFEC has bits 7 and 5 set, which marks the kanji model [ROM B0:5610](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1360/PC1360-B0.asm#L4114). The PC-1360K is told apart
+from the PC-1360 by a key-strobe jumper (PC-1403-Ref, `PC-1350-1360/PC-1350-1360-Machine-Overview.md`); no PC-1360K
+ROM has been dumped, so whether it holds the same table is not checked. On a PC-1360 these words are not
+tokenized when typed, but the token-to-name lookup [ROM B0:5D34](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1360/PC1360-B0.asm#L4639) does not check the bit: a line that holds
+one of these codes is listed with its name. Their abbreviations are worked out with all 132 records; they change none
+of the abbreviations in `Pc1360`.
+
+Sources: as for `Pc1360`.
+
+8 keywords.
+
+| Keyword | Abbrev | Code | Kind | Notes |
+|---------|--------|------|------|-------|
+| `AKCNV$` | `AK` | FEE0 | Function |  |
+| `JIS$` | `J` | FEE2 | Function |  |
+| `KLEN` | `KL` | FED3 | Function |  |
+| `KMID$` | `KM` | FEED | Function |  |
+| `KLEFT$` | `KLEF` | FEEE | Function |  |
+| `KRIGHT$` | `KR` | FEEF | Function |  |
+| `KACNV$` | `KA` | FEE1 | Function |  |
+| `WIDTH` | `WI` | FE38 | Statement |  |

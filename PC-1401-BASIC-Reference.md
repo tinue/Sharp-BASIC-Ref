@@ -371,7 +371,7 @@ that one program works on with the result of another. The table shows what the v
 - **Remarks:** **SHIFT** **CST** (labelled BGN) does the same by hand and switches back and forth. The setting
   survives `CLEAR`, `ERASE FIN`, `RUN`, `NEW` and switching the machine off. Pressing the **DEF** key in RUN or PRO
   mode, however, switches to payments at the end, whether a program is started or not, because the ROM clears the BGN
-  symbol together with the SHIFT symbol ([ROM EDA2](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L26227)). So a program should set the mode itself, with `BGNON` or `BGNOFF`
+  symbol together with the SHIFT symbol ([ROM EDA2](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L26230)). So a program should set the mode itself, with `BGNON` or `BGNOFF`
   in one of its first lines.
 
 ---
@@ -631,7 +631,7 @@ CSAVE M "CODE";&3800,&39FF
 - **Remarks:** An array that doesn't exist is no error. A single name such as `B` or `PV` is left alone: `ERASE PV`
   deletes nothing. `FIN` may stand in the list: `ERASE B,FIN`. Parentheses behind the name are ERROR 1, and so are
   `ERASE NI` and `ERASE CFI`. `ERASE` cannot delete a string array whose name has two letters: `ERASE AB$` deletes
-  the simple variable `AB$` and the array `AB$()` stays ([ROM A3AB](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L8561)). `CLEAR` deletes it.
+  the simple variable `AB$` and the array `AB$()` stays ([ROM A3AB](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L8564)). `CLEAR` deletes it.
 - **Reusing A():** after `ERASE A`, dimension `A()` again before any element of `A()` or `A$()` is used, even if it is
   only read. Otherwise `A(3)` is the fixed variable C, `DIM A(…)` is ERROR 3 until `CLEAR`, and the contents of an array
   `A$()` can no longer be reached ([ROM A391](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L8529)). After `ERASE A$` alone, simply dimension `A$()` again.
@@ -1590,7 +1590,7 @@ is 10, so with `BGNOFF` a payment of −10 or −5 never pays off the loan. A wr
 `PV=1000`, `i=2` and the payment entered as `PMT=100` instead of `-100`, `COMP n` gives −9.20693775. A negative `n`
 usually means that a sign is wrong.
 
-**Check the result of COMP i.** With payments, the rate is found by trial ([ROM 9498](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L5364)), and the search can fail. In the
+**Check the result of COMP i.** With payments, the rate is found by trial ([ROM 9498](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L5367)), and the search can fail. In the
 tests this happened when the true rate was negative, and with savings at low rates over more than about 15 years;
 loans with `FV=0` and a positive rate came out right. `COMP i` then ends with ERROR 2, or it stores a meaningless rate
 without any error: 100 a month for 20 years at 0.2 % (`n=240,PV=0,PMT=-100,FV=30764.99524`) gives 1.831601607E10. The
@@ -1687,7 +1687,7 @@ happened with negative rates. With `CFI(0)=-100`, `CFI(1)=.16667` and `NI(1)=60`
 `COMP IRR(-5)` gives −5.784924145.
 
 - The array exists from the first assignment to a `CFI` or `NI` element on. Before that, `COMP NPV` and `COMP IRR`
-  are ERROR 3 ([ROM A458](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L8741)).
+  are ERROR 3 ([ROM A458](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L8744)).
 - `NI(0)=2` is allowed: then `CFI(0)` happens at time 0 and time 1, and everything else happens one period later.
 - **Old counts come back.** `COMP NPV` and `COMP IRR` drop amounts of 0 at the end, and `NI` then reads 0 there. But the
   count is still stored ([ROM 983B](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L6011)), and a new amount at that index uses it: after `CFI(1)=0`, `NI(1)=5` and `COMP NPV`,
@@ -1780,7 +1780,7 @@ When **BRK** stops a calculation, its variables hold no valid result.
 
 After editing or loading a program, type `CLEAR` or start with `RUN` before using `CFI`. If a new line or the loaded
 program needed the memory of the variables, the machine deletes them but still believes that the cash flows exist, and `CFI(1)=77` can overwrite the
-variable `Z` ([ROM D277](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L18987)).
+variable `Z` ([ROM D277](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L18990)).
 
 ---
 
