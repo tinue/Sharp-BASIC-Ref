@@ -864,9 +864,10 @@ decides the abbreviations. Only the token list is written so far; there is no PC
 Sources: names, codes, order and record classes from the keyword table [ROM B0:58E9](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1360/PC1360-B0.asm#L4424), with its index by
 first letter (B0:56B5) and by code (B0:56E9); the rules from the tokenizer [ROM B0:548A](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1360/PC1360-B0.asm#L3852) and its keyword
 search [ROM B0:55ED](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1360/PC1360-B0.asm#L4087). The tables are the same, byte for byte apart from three handler addresses, in ROM
-versions 2 and 5. Codes cross-checked against PC-1403-Ref `Shared/data/tokens-ext-fe.csv` (no difference). No
-emulator runs the PC-1360 yet: the abbreviations are worked out from the table order by the tokenizer's rule, not typed
-on the machine.
+versions 2 and 5. Codes cross-checked against PC-1403-Ref `Shared/data/tokens-ext-fe.csv` (no difference). Every
+keyword, every dotted prefix and the rules below were also typed on the PC-1360 ROM (version 5) in the Calc-U-1403
+emulator, and the program area read back agrees with this table (fixtures in Sharp-Data-Exchange,
+`crates/sharpdx/tests/fixtures/pc1360/`).
 
 124 keywords.
 
@@ -875,12 +876,15 @@ on the machine.
   `CONT`, `DE.` is `DEGREE` (not `DEG` or `DELETE`), `IN.` is `INPUT`, `RE.` is `RETURN` and `AS.` is `ASC`.
   `ASN`, `COS`, `INT`, `LEN` and the other words with an empty cell have no abbreviation.
 * **No longest match:** a keyword is taken as soon as its whole name has matched, whatever follows, and blanks inside
-  a keyword are skipped. `TOTAL` is stored as `TO` + `TAL`. Small letters are never a keyword.
+  a keyword are skipped. `TOTAL` is stored as `TO` + `TAL`. Small letters are never a keyword, and outside strings
+  they stay small letters. Unlike the PC-1403, the PC-1360 also drops every blank after `REM`.
 * **`OPEN$`** is the record after `OPEN`, so the search finds `OPEN` first; the tokenizer then turns `OPEN`
   followed by `$` into `FE E8` [ROM B0:54C2](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1360/PC1360-B0.asm#L3887).
 * **Line numbers:** behind `GOTO`, `GOSUB`, `THEN`, `RESTORE`, `ARUN` and `AUTOGOTO` (and behind each `,` of an
   `ON ... GOTO` or `ON ... GOSUB` list) a number from 1 to 65279 followed by `,`, `:` or the end of the line is
-  stored as `1F`, high byte, low byte [ROM B0:54E8](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1360/PC1360-B0.asm#L3908). A number followed by anything else stays digits.
+  stored as `1F`, high byte, low byte [ROM B0:54E8](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1360/PC1360-B0.asm#L3908). A number followed by anything else stays digits
+  (`GOTO 10+1`), and so does 0. A listing shows the number in decimal.
+* **Line length:** a line holds at most 78 bytes after tokenizing; a longer one gives `ERROR 3`.
 * **Kind:** functions and operators have handler 0000 in their record; `AND`, `OR` and `NOT` are the operators.
   The statements whose handler is ERROR 1 (10C0: `TO`, `STEP`, `THEN`, `OUTPUT`, `APPEND`, `AS`) are modifiers.
 
