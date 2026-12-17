@@ -1,6 +1,6 @@
 # Sharp PC-1403 Command Index
 
-→ [README](README.md) · [BASIC Reference](PC-1403-BASIC-Reference.md) · [Error Code Reference](PC-1403-Error-Codes.md) · [Keyword Tokens](Keyword-Tokens.md#table-pc1403-pc-1403-and-pc-1403h-basic)
+→ [README](README.md) · [BASIC Reference](PC-1403-BASIC-Reference.md) · [Error Code Reference](PC-1403-Error-Codes.md) · [Keyword Tokens](Keyword-Tokens.md#pc-1403-and-pc-1403h)
 
 Every BASIC keyword of the PC-1403 and PC-1403H, grouped by topic, including the cassette and printer commands of
 the **CE-126P** and the disk commands of the **CE-140F**. Each command links to its entry in the

@@ -1,6 +1,6 @@
 # Sharp PC-1401/1402/1421 BASIC Reference
 
-→ [README](README.md) · [Command Index](PC-1401-Command-Index.md) · [Error Code Reference](PC-1401-Error-Codes.md) · Keyword Tokens: [PC-1401/1402](Keyword-Tokens.md#table-pc1401-pc-1401-and-pc-1402-basic), [PC-1421](Keyword-Tokens.md#table-pc1421-pc-1421-basic)
+→ [README](README.md) · [Command Index](PC-1401-Command-Index.md) · [Error Code Reference](PC-1401-Error-Codes.md) · Keyword Tokens: [PC-1401/1402](Keyword-Tokens.md#pc-1401-and-pc-1402), [PC-1421](Keyword-Tokens.md#pc-1421)
 
 > **Sources:** the PC-1401/1402 and the PC-1421/EL-5510 Instruction Manual, and the ROMs of the PC-1401 and PC-1421.
 > Where a ROM and the manuals disagree, this reference follows the ROM. An address such as ([ROM A391](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1421/PC1421-BAS.asm#L8529)) is an address in
@@ -110,8 +110,8 @@ ERROR 1:
 | **ALL RESET** (on the back) | For a computer that no longer reacts. Pressed while any other key is held down it keeps programs and variables; pressed alone it clears everything. |
 
 Keywords may be shortened with a point: `P.` is `PRINT`. Each entry shows the shortest form; the rules are in
-Keyword Tokens, for the [PC-1401/1402](Keyword-Tokens.md#table-pc1401-pc-1401-and-pc-1402-basic) and the
-[PC-1421](Keyword-Tokens.md#table-pc1421-pc-1421-basic).
+Keyword Tokens, for the [PC-1401/1402](Keyword-Tokens.md#pc-1401-and-pc-1402) and the
+[PC-1421](Keyword-Tokens.md#pc-1421).
 
 ---
 
@@ -1902,8 +1902,7 @@ Codes are useful where a character can't be typed, above all the quote: `PRINT C
 ## See also
 
 - [Command Index](PC-1401-Command-Index.md) · [Error Code Reference](PC-1401-Error-Codes.md)
-- Keyword Tokens, tables [`Pc1401`](Keyword-Tokens.md#table-pc1401-pc-1401-and-pc-1402-basic) and
-  [`Pc1421`](Keyword-Tokens.md#table-pc1421-pc-1421-basic)
+- Keyword Tokens, table [`Pc140x`](Keyword-Tokens.md#table-pc140x-pc-1401-pc-1402-pc-1403-pc-1403h-and-pc-1421-basic): the rows tagged `1401` and `1421`
 - [PC-1403 BASIC Reference](PC-1403-BASIC-Reference.md): the sister machine, with a wider display, more memory, a second
   keyword table and a disk drive, but without the financial functions.
 - [PC-1403-ROM](https://github.com/tinue/PC-1403-ROM): the ROM dumps of the family.

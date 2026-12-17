@@ -7,7 +7,8 @@ PC-1421 and PC-1360, with its keyboard abbreviation and the token code the ROM s
 store every keyword as two code bytes, high byte first: `PRINT` is `F0 97`. The PC-1403 stores most
 keywords as one byte (`PRINT` is `DE`) and the keywords of its second table as two bytes, the prefix
 `EF` first (`RENUM` is `EF A8`). The PC-1401 and PC-1402 store every keyword as one byte, with the
-PC-1403's codes; so does the PC-1421, except for `MDF`, and it adds codes of its own. The PC-1360 stores every
+PC-1403's codes; so does the PC-1421, except for `MDF`, and it adds codes of its own. These five machines share one table,
+`Pc140x`. The PC-1360 stores every
 keyword as two bytes, the prefix `FE` first (`PRINT` is `FE 60`).
 
 **Abbreviation:** the shortest prefix the ROM accepts when it is followed by a dot (`P.` for
@@ -27,12 +28,27 @@ checks these rules and fails with the line number when one is broken:
   a prefix of Keyword), **Code** as 2 or 4 hex digits, **Kind** as one of the four kinds above, and
   free-text **Notes**. **Code** is the bytes the ROM stores in a program line: a one-byte token as 2
   digits, a two-byte token (prefix first) as 4.
-* No keyword name or code appears twice in one table. The row order is kept.
-* The **Sets** table names the tables each machine uses. When two tables in a set have the same
-  name or code, the one listed later wins.
+* A table for several machines (a *tagged* table) has a sixth column, **Machines**, between Kind and
+  Notes: the header is `| Keyword | Abbrev | Code | Kind | Machines | Notes |`, and each row lists the
+  tags of the machines whose ROM has it, separated by spaces (`1403 1401 1421`). A tag is made of
+  letters and digits.
+* No keyword name or code appears twice in one table. In a tagged table the rule holds per tag: two
+  rows may share a name or a code only if no tag is in both. The row order is kept.
+* The **Sets** table names the tables each machine uses. A tagged table is named with one tag,
+  `` `Pc140x/1403` ``, and gives that machine's rows only; an untagged table is named without one.
+  When two tables in a set have the same name or code, the one listed later wins.
+* In the PC-1403 family the row order is data: the ROM's tokenizer takes the first row, in table
+  order, that starts with the letters typed before a dot. Each machine's rows of a tagged table are in
+  its ROM's order, and the Abbrev column is what that order gives.
 * Anything else in the file (like this text) is ignored.
 
-To add a BASIC dialect, add a table and a row in the Sets table.
+To add a BASIC dialect, add a table and a row in the Sets table. To add a machine to the PC-1403
+family, add its tag to the rows its ROM shares and its own rows where its ROM's order puts them.
+
+`tools/check-token-lineage.py` checks what `sde` can't: that each tagged row's abbreviation follows
+from its machine's row order, and that where two related tables (the PC-1360 and the PC-1403, the
+PC-1600 and the PC-1500) differ in abbreviation or kind, the row's Notes say why. Run it after a
+change to a table.
 
 `sde` pins this file as a submodule: a change takes effect there when `sde` moves its pin.
 
@@ -42,9 +58,9 @@ To add a BASIC dialect, add a table and a row in the Sets table.
 |-----|--------------------------------------|
 | `PC1500_SET` | `Pc1500`, `Ce150`, `Ce158` |
 | `PC1600_SET` | `Ce150`, `Ce158`, `Pc1600` |
-| `PC1403_SET` | `Pc1403` |
-| `PC1401_SET` | `Pc1401` |
-| `PC1421_SET` | `Pc1421` |
+| `PC1403_SET` | `Pc140x/1403` |
+| `PC1401_SET` | `Pc140x/1401` |
+| `PC1421_SET` | `Pc140x/1421` |
 | `PC1360_SET` | `Pc1360` |
 | `PC1360K_SET` | `Pc1360`, `Pc1360K` |
 
@@ -422,40 +438,56 @@ SharpCommunicator's `SharpPc1600BasicKeywords`.
 | `THEN` |  | F1AE | Modifier |  |
 | `TO` |  | F1B1 | Modifier |  |
 
-## Table `Pc1403`: PC-1403 and PC-1403H BASIC
+## Table `Pc140x`: PC-1401, PC-1402, PC-1403, PC-1403H and PC-1421 BASIC
 
-The built-in BASIC of the PC-1403 and PC-1403H. Both use the same ROMs. The PC-1403 keeps two keyword
-tables in ROM bank 08: the main table (97 keywords, one-byte tokens 80–E5) and a second table (17
-keywords) whose tokens are stored behind the prefix `EF`. The rows below are in the ROM's table order:
-first the main table, then the second one. The order decides the abbreviations.
+The built-in BASIC of the PC-1403 family: one table for five machines, because their ROMs keep the same keyword
+table in the same order with the same codes, and each model only leaves words out or adds its own (the one
+exception: the PC-1421's `MDF` has a code of its own). The **Machines**
+column says which ROMs have a row: `1403` stands for the PC-1403 and PC-1403H (the same ROMs), `1401` for the
+PC-1401 and PC-1402 (the later ROM, which both use), `1421` for the PC-1421. Filtered by one of them, the
+rows are that machine's keyword table in its ROM order.
+
+* **PC-1403, PC-1403H:** 114 keywords, 97 with one-byte tokens (80–E5) and 17 behind the prefix `EF`.
+* **PC-1401, PC-1402:** 90 keywords, one-byte tokens 81–E4.
+* **PC-1421:** 118 keywords, one-byte tokens 81–F9.
+
+The three ROMs' tokenizers follow the same rules:
+
+* **Abbreviations:** the tokenizer looks up the first letter in a per-letter index, then tries the entries of that
+  letter in table order. A dot takes the first entry whose name starts with the letters typed so far. So `D.` is
+  `DIM`, `DE.` is `DEGREE` (not `DEG` or `DELETE`), `CO.` is `CONT`, `RE.` is `RETURN` and `S.` is `STOP`. Because
+  the order decides, the abbreviations of a machine can differ where its own words stand between the shared ones:
+  on the PC-1421 `SI.` is `SINTE`, so its `SIN` has a row of its own with no abbreviation.
+* **No longest match:** a keyword is taken as soon as its whole name has matched, whatever follows, and spaces
+  inside a keyword are skipped. `TOTAL` is stored as `TO` + `TAL`, `P R I N T` as `PRINT`, and `AS N` as `ASN`.
+
+Each keyword is described in the [PC-1403 BASIC Reference](PC-1403-BASIC-Reference.md#command-dictionary) and the
+[PC-1401/1402/1421 BASIC Reference](PC-1401-BASIC-Reference.md#command-dictionary).
+
+### PC-1403 and PC-1403H
+
+The PC-1403 keeps two keyword tables in ROM bank 08: the main table (97 keywords, one-byte tokens 80–E5) and a
+second table (17 keywords) whose tokens are stored behind the prefix `EF`. Its rows are the main table first, then
+the second one; the tokenizer tries the second table only when no main entry matches, so letters without a main
+entry go straight to it: `K.` is `KILL`, `X.` is `XOR`, and `REN.` is `RENUM`.
+
+* **Kind:** the length byte's high nibble does not give the kind (`COS` and `SIN` differ there). The statement
+  dispatcher takes main tokens 80–AF and `EF` tokens 80–A7 as expression words, the rest as statements. Of the
+  statements, the ones whose handler is 0D77 (ERROR 1 when they start a statement: `TO`, `STEP`, `THEN`, `OUTPUT`,
+  `APPEND`, `AS`) are modifiers. Of the expression words, `AND`, `OR`, `NOT` and `ROT` are operators by the
+  operation manual's operator table, `XOR` by its name; the others are functions. The rows the PC-1401 and PC-1421
+  share with it have the same kinds.
 
 Sources: names, codes and order from the keyword tables [ROM 08:446E](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L1346) and
 [ROM 08:485A](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L1525) (PC-1403-Ref, `PC-140x/PC-140x-BASIC.md` § Keyword tables and
-abbreviations); the `EF` prefix from the tokenizer [ROM 08:6F9B](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L11102); codes cross-checked
-against PC-1403-Ref `Shared/data/tokens-new.csv` and `tokens-new-ef.csv` (no difference); the
-PC-1403-only words from those files; every abbreviation and every shorter prefix typed in the Calc-U-1403
-emulator on a PC-1403H (194 prefixes, each followed by a dot, read back with `LIST`), and the stored bytes
-of `REN.:P.:X.:MD.` read with `PEEK` (`EF A8`, `DE`, `EF A1`, `80`).
+abbreviations); the `EF` prefix from the tokenizer [ROM 08:6F9B](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L11102), the abbreviation rule from
+[ROM 08:6E0E](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L10763), the kinds from the statement dispatcher
+[ROM 08:668B](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L9159) (modifier handler 0D77); codes cross-checked against PC-1403-Ref
+`Shared/data/tokens-new.csv` and `tokens-new-ef.csv` (no difference); the PC-1403-only words from those files;
+every abbreviation and every shorter prefix typed in the Calc-U-1403 emulator on a PC-1403H (194 prefixes, each
+followed by a dot, read back with `LIST`, each giving the keyword of this table), and the stored bytes of
+`REN.:P.:X.:MD.` read with `PEEK` (`EF A8`, `DE`, `EF A1`, `80`).
 
-114 keywords.
-
-* **Abbreviations:** the tokenizer [ROM 08:6E0E](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L10763) looks up the first letter in a
-  per-letter index, then tries the entries of that letter in table order, the main table first and the
-  second table only when no main entry matches. A dot takes the first entry whose name starts with the
-  letters typed so far. So `D.` is `DIM`, `DE.` is `DEGREE` (not `DEG` or `DELETE`), `CO.` is `CONT`,
-  `RE.` is `RETURN` (`REN.` is `RENUM`), and `S.` is `STOP`. Letters without a main entry go straight
-  to the second table: `K.` is `KILL`, `X.` is `XOR`. The emulator gives the same keyword for every one
-  of the 194 prefixes.
-* **No longest match:** a keyword is taken as soon as its whole name has matched, whatever follows, and
-  spaces inside a keyword are skipped. `TOTAL` is stored as `TO` + `TAL`, `P R I N T` as `PRINT`, and
-  `AS N` as `ASN`.
-* **Kind:** the length byte's high nibble does not give the kind (`COS` and `SIN` differ there). The
-  statement dispatcher [ROM 08:668B](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK08.asm#L9159) takes main tokens 80–AF and `EF` tokens 80–A7 as
-  expression words, the rest as statements. Of the statements, the ones whose handler is 0D77 (ERROR 1
-  when they start a statement: `TO`, `STEP`, `THEN`, `OUTPUT`, `APPEND`, `AS`) are modifiers. Of the
-  expression words, `AND`, `OR`, `NOT` and `ROT` are operators by the operation manual's operator table,
-  `XOR` by its name; the others are functions.
-* **PC-1403 only:** not in the PC-1401/1402 ROM.
 * **`OPEN`, `CLOSE`, `SAVE`, `LOAD`:** the commands of the CE-140F disk drive (the PC-1460's serial-port
   versions are in the ROM, but no keyword reaches them) [ROM 0A:7B12](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L12658)
   [ROM 0A:7BF8](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L12819) [ROM 0A:729B](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L11031) [ROM 0A:6E41](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L10230). Schulze
@@ -465,242 +497,23 @@ of `REN.:P.:X.:MD.` read with `PEEK` (`EF A8`, `DE`, `EF A1`, `80`).
 * **Second table:** only `DELETE` and `RENUM` are in the operation manual. `XOR` is an operator; the other
   words are CE-140F disk commands and functions, read from the ROM and not yet run with a drive.
 
-Each keyword is described in the [PC-1403 BASIC Reference](PC-1403-BASIC-Reference.md#command-dictionary).
+### PC-1401 and PC-1402
 
-| Keyword | Abbrev | Code | Kind | Notes |
-|---------|--------|------|------|-------|
-| `AREAD` | `A` | E1 | Statement |  |
-| `AND` | `AN` | A1 | Operator |  |
-| `ABS` | `AB` | 99 | Function |  |
-| `ATN` | `AT` | 9F | Function |  |
-| `ASN` | `AS` | 9D | Function |  |
-| `ACS` | `AC` | 9E | Function |  |
-| `ASC` |  | A4 | Function |  |
-| `AHS` | `AH` | 8D | Function |  |
-| `AHC` |  | 8E | Function |  |
-| `AHT` |  | 8F | Function |  |
-| `BEEP` | `B` | C4 | Statement |  |
-| `CONT` | `C` | B2 | Statement |  |
-| `CLEAR` | `CL` | C9 | Statement |  |
-| `CLOAD` | `CLO` | B7 | Statement |  |
-| `CSAVE` | `CS` | B6 | Statement |  |
-| `COS` |  | 96 | Function | `CO.` is `CONT` |
-| `CHR$` | `CH` | A8 | Function |  |
-| `CLOSE` | `CLOS` | BC | Statement | PC-1403 only; CE-140F disk |
-| `CUR` | `CU` | 89 | Function |  |
-| `CALL` | `CA` | CC | Statement |  |
-| `CHAIN` | `CHA` | E5 | Statement | PC-1403 only |
-| `DIM` | `D` | CB | Statement |  |
-| `DEGREE` | `DE` | C1 | Statement |  |
-| `DEG` |  | 9B | Function | `DE.` is `DEGREE` |
-| `DMS` | `DM` | 9C | Function |  |
-| `DECI` | `DEC` | 84 | Function |  |
-| `DATA` | `DA` | DC | Statement |  |
-| `END` | `E` | D8 | Statement |  |
-| `EXP` | `EX` | 93 | Function |  |
-| `FOR` | `F` | D5 | Statement |  |
-| `FACT` | `FA` | 90 | Function |  |
-| `GOTO` | `G` | C6 | Statement |  |
-| `GOSUB` | `GOS` | E0 | Statement |  |
-| `GRAD` | `GR` | C3 | Statement |  |
-| `HEX` | `H` | 85 | Function |  |
-| `HSN` | `HS` | 8A | Function |  |
-| `HCS` | `HC` | 8B | Function |  |
-| `HTN` | `HT` | 8C | Function |  |
-| `INPUT` | `I` | DF | Statement |  |
-| `IF` |  | D4 | Statement |  |
-| `INT` |  | 98 | Function |  |
-| `INKEY$` | `INK` | AD | Function |  |
-| `LIST` | `L` | B4 | Statement |  |
-| `LLIST` | `LL` | B5 | Statement |  |
-| `LPRINT` | `LP` | E2 | Statement |  |
-| `LOG` | `LO` | 92 | Function |  |
-| `LN` |  | 91 | Function |  |
-| `LOAD` | `LOA` | BE | Statement | PC-1403 only; CE-140F disk |
-| `LET` | `LE` | D6 | Statement |  |
-| `LEN` |  | A6 | Function |  |
-| `LEFT$` | `LEF` | AB | Function |  |
-| `MEM` | `M` | AF | Function |  |
-| `MID$` | `MI` | AA | Function |  |
-| `MERGE` | `MER` | B8 | Statement | PC-1403 only |
-| `MDF` | `MD` | 80 | Function | PC-1403 only |
-| `NEXT` | `N` | D9 | Statement |  |
-| `NOT` | `NO` | A3 | Operator |  |
-| `NEW` |  | B1 | Statement |  |
-| `ON` | `O` | D3 | Statement |  |
-| `OPEN` | `OP` | BB | Statement | PC-1403 only; CE-140F disk |
-| `OR` |  | A2 | Operator |  |
-| `PRINT` | `P` | DE | Statement |  |
-| `PASS` | `PA` | B3 | Statement |  |
-| `PI` |  | AE | Function |  |
-| `POL` | `PO` | 82 | Function |  |
-| `PEEK` | `PE` | A7 | Function |  |
-| `POKE` | `POK` | CD | Statement |  |
-| `PAUSE` | `PAU` | DD | Statement |  |
-| `RUN` | `R` | B0 | Statement |  |
-| `RETURN` | `RE` | E3 | Statement |  |
-| `READ` | `REA` | DB | Statement |  |
-| `RESTORE` | `RES` | E4 | Statement |  |
-| `RND` | `RN` | A0 | Function |  |
-| `RANDOM` | `RA` | C0 | Statement |  |
-| `RIGHT$` | `RI` | AC | Function |  |
-| `RADIAN` | `RAD` | C2 | Statement |  |
-| `REM` |  | D7 | Statement |  |
-| `REC` |  | 81 | Function |  |
-| `ROT` | `RO` | 83 | Operator | binary: `x ROT n` is the n-th root of x |
-| `RCP` | `RC` | 87 | Function |  |
-| `STOP` | `S` | DA | Statement |  |
-| `SQR` | `SQ` | 94 | Function |  |
-| `SIN` | `SI` | 95 | Function |  |
-| `SGN` | `SG` | 9A | Function |  |
-| `STR$` | `STR` | A9 | Function |  |
-| `SAVE` | `SA` | BD | Statement | PC-1403 only; CE-140F disk |
-| `STEP` | `STE` | D1 | Modifier |  |
-| `SQU` |  | 88 | Function |  |
-| `THEN` | `T` | D2 | Modifier |  |
-| `TAN` | `TA` | 97 | Function |  |
-| `TRON` | `TR` | C7 | Statement |  |
-| `TROFF` | `TROF` | C8 | Statement |  |
-| `TO` |  | D0 | Modifier |  |
-| `TEN` | `TE` | 86 | Function |  |
-| `USING` | `U` | CA | Statement |  |
-| `VAL` | `V` | A5 | Function |  |
-| `WAIT` | `W` | C5 | Statement |  |
-| `APPEND` | `AP` | EFE1 | Modifier | PC-1403 only; part of `OPEN` |
-| `AS` |  | EFE2 | Modifier | PC-1403 only; part of `OPEN` and `NAME`; `AS.` is `ASN`, and `AS N` with a space is `ASN` too |
-| `COPY` | `COP` | EFB6 | Statement | PC-1403 only; CE-140F disk |
-| `DSKF` | `DS` | EF81 | Function | PC-1403 only; CE-140F disk |
-| `DELETE` | `DEL` | EFA9 | Statement | PC-1403 only; `DE.` is `DEGREE` |
-| `EOF` | `EO` | EF80 | Function | PC-1403 only; CE-140F disk |
-| `FILES` | `FI` | EFB0 | Statement | PC-1403 only; CE-140F disk |
-| `INIT` | `INI` | EFB2 | Statement | PC-1403 only; CE-140F disk |
-| `KILL` | `K` | EFB3 | Statement | PC-1403 only; CE-140F disk |
-| `LOF` |  | EF82 | Function | PC-1403 only; CE-140F disk |
-| `LOC` |  | EF83 | Function | PC-1403 only; CE-140F disk |
-| `LFILES` | `LF` | EFB1 | Statement | PC-1403 only; CE-140F disk |
-| `NAME` | `NA` | EFB4 | Statement | PC-1403 only; CE-140F disk |
-| `OUTPUT` | `OU` | EFE0 | Modifier | PC-1403 only; part of `OPEN` |
-| `RENUM` | `REN` | EFA8 | Statement | PC-1403 only; `RE.` is `RETURN` |
-| `SET` | `SE` | EFB5 | Statement | PC-1403 only; CE-140F disk |
-| `XOR` | `X` | EFA1 | Operator | PC-1403 only; `5 XOR 3` gives 6 in the emulator |
-
-## Table `Pc1401`: PC-1401 and PC-1402 BASIC
-
-The built-in BASIC of the PC-1401 and PC-1402 (the later ROM; both use the same ROMs). Its keyword table
-holds 90 keywords, one-byte tokens 81–E4, in the PC-1403's order and with its codes: it is the PC-1403's
-main table without `MDF`, `MERGE`, `OPEN`, `CLOSE`, `SAVE`, `LOAD` and `CHAIN`, and there is no second
-table (no `EF` tokens). The rules of the PC-1403's table (abbreviations, no longest match, kinds) hold
-here too; the abbreviations come out the same.
+The PC-1403's main table without `MDF`, `MERGE`, `OPEN`, `CLOSE`, `SAVE`, `LOAD` and `CHAIN`, and no second table
+(no `EF` tokens). The abbreviations come out the same as on the PC-1403.
 
 Sources: names, codes and order from the keyword table at AA91–AD40 of the BASIC ROM
 ([`dumps/pc1401/sc613256.d30`](https://github.com/tinue/PC-1403-ROM/tree/main/dumps/pc1401), offset 2A91), compared with the PC-1403's
 table entry by entry; every prefix of every keyword with a dot (150) typed in the Calc-U-1403 emulator
 on a PC-1401 and read back with `LIST`.
 
-90 keywords.
+### PC-1421
 
-Each keyword is described in the [PC-1401/1402/1421 BASIC Reference](PC-1401-BASIC-Reference.md#command-dictionary).
-
-| Keyword | Abbrev | Code | Kind | Notes |
-|---------|--------|------|------|-------|
-| `AREAD` | `A` | E1 | Statement |  |
-| `AND` | `AN` | A1 | Operator |  |
-| `ABS` | `AB` | 99 | Function |  |
-| `ATN` | `AT` | 9F | Function |  |
-| `ASN` | `AS` | 9D | Function |  |
-| `ACS` | `AC` | 9E | Function |  |
-| `ASC` |  | A4 | Function |  |
-| `AHS` | `AH` | 8D | Function |  |
-| `AHC` |  | 8E | Function |  |
-| `AHT` |  | 8F | Function |  |
-| `BEEP` | `B` | C4 | Statement |  |
-| `CONT` | `C` | B2 | Statement |  |
-| `CLEAR` | `CL` | C9 | Statement |  |
-| `CLOAD` | `CLO` | B7 | Statement |  |
-| `CSAVE` | `CS` | B6 | Statement |  |
-| `COS` |  | 96 | Function | `CO.` is `CONT` |
-| `CHR$` | `CH` | A8 | Function |  |
-| `CUR` | `CU` | 89 | Function |  |
-| `CALL` | `CA` | CC | Statement |  |
-| `DIM` | `D` | CB | Statement |  |
-| `DEGREE` | `DE` | C1 | Statement |  |
-| `DEG` |  | 9B | Function | `DE.` is `DEGREE` |
-| `DMS` | `DM` | 9C | Function |  |
-| `DECI` | `DEC` | 84 | Function |  |
-| `DATA` | `DA` | DC | Statement |  |
-| `END` | `E` | D8 | Statement |  |
-| `EXP` | `EX` | 93 | Function |  |
-| `FOR` | `F` | D5 | Statement |  |
-| `FACT` | `FA` | 90 | Function |  |
-| `GOTO` | `G` | C6 | Statement |  |
-| `GOSUB` | `GOS` | E0 | Statement |  |
-| `GRAD` | `GR` | C3 | Statement |  |
-| `HEX` | `H` | 85 | Function |  |
-| `HSN` | `HS` | 8A | Function |  |
-| `HCS` | `HC` | 8B | Function |  |
-| `HTN` | `HT` | 8C | Function |  |
-| `INPUT` | `I` | DF | Statement |  |
-| `IF` |  | D4 | Statement |  |
-| `INT` |  | 98 | Function |  |
-| `INKEY$` | `INK` | AD | Function |  |
-| `LIST` | `L` | B4 | Statement |  |
-| `LLIST` | `LL` | B5 | Statement |  |
-| `LPRINT` | `LP` | E2 | Statement |  |
-| `LOG` | `LO` | 92 | Function |  |
-| `LN` |  | 91 | Function |  |
-| `LET` | `LE` | D6 | Statement |  |
-| `LEN` |  | A6 | Function |  |
-| `LEFT$` | `LEF` | AB | Function |  |
-| `MEM` | `M` | AF | Function |  |
-| `MID$` | `MI` | AA | Function |  |
-| `NEXT` | `N` | D9 | Statement |  |
-| `NOT` | `NO` | A3 | Operator |  |
-| `NEW` |  | B1 | Statement |  |
-| `ON` | `O` | D3 | Statement |  |
-| `OR` |  | A2 | Operator |  |
-| `PRINT` | `P` | DE | Statement |  |
-| `PASS` | `PA` | B3 | Statement |  |
-| `PI` |  | AE | Function |  |
-| `POL` | `PO` | 82 | Function |  |
-| `PEEK` | `PE` | A7 | Function |  |
-| `POKE` | `POK` | CD | Statement |  |
-| `PAUSE` | `PAU` | DD | Statement |  |
-| `RUN` | `R` | B0 | Statement |  |
-| `RETURN` | `RE` | E3 | Statement |  |
-| `READ` | `REA` | DB | Statement |  |
-| `RESTORE` | `RES` | E4 | Statement |  |
-| `RND` | `RN` | A0 | Function |  |
-| `RANDOM` | `RA` | C0 | Statement |  |
-| `RIGHT$` | `RI` | AC | Function |  |
-| `RADIAN` | `RAD` | C2 | Statement |  |
-| `REM` |  | D7 | Statement |  |
-| `REC` |  | 81 | Function |  |
-| `ROT` | `RO` | 83 | Operator | binary: `x ROT n` is the n-th root of x |
-| `RCP` | `RC` | 87 | Function |  |
-| `STOP` | `S` | DA | Statement |  |
-| `SQR` | `SQ` | 94 | Function |  |
-| `SIN` | `SI` | 95 | Function |  |
-| `SGN` | `SG` | 9A | Function |  |
-| `STR$` | `STR` | A9 | Function |  |
-| `STEP` | `STE` | D1 | Modifier |  |
-| `SQU` |  | 88 | Function |  |
-| `THEN` | `T` | D2 | Modifier |  |
-| `TAN` | `TA` | 97 | Function |  |
-| `TRON` | `TR` | C7 | Statement |  |
-| `TROFF` | `TROF` | C8 | Statement |  |
-| `TO` |  | D0 | Modifier |  |
-| `TEN` | `TE` | 86 | Function |  |
-| `USING` | `U` | CA | Statement |  |
-| `VAL` | `V` | A5 | Function |  |
-| `WAIT` | `W` | C5 | Statement |  |
-
-## Table `Pc1421`: PC-1421 BASIC
-
-The built-in BASIC of the PC-1421, the financial model of the family (also sold as the EL-5510). Its keyword table
-holds 118 keywords with one-byte tokens 81–F9. 91 of them are also in the PC-1403's table, with the same codes
-except `MDF`. The other 27 belong to the financial functions and `ERASE`. There is no second table: the code EF is
-not a prefix here but the token of `FV`. The PC-1403's `MERGE`, `OPEN`, `CLOSE`, `SAVE`, `LOAD` and `CHAIN` are
-missing, and so are the 17 words of its second table.
+The financial model of the family (also sold as the EL-5510). 91 of its keywords are also in the PC-1403's table,
+with the same codes except `MDF` (`BB` here, `80` on the PC-1403). The other 27 belong to the financial functions
+and `ERASE`; some of them take codes that are other words on the PC-1403 (`B8` is `ACC` here, `MERGE` there). There
+is no second table: the code EF is not a prefix here but the token of `FV`. The PC-1403's `MERGE`, `OPEN`,
+`CLOSE`, `SAVE`, `LOAD` and `CHAIN` are missing, and so are the 17 words of its second table.
 
 Sources: names, codes and order from the keyword table at C0CF–C456 of the BASIC ROM
 ([`dumps/pc1421/bas-1421.rom`](https://github.com/tinue/PC-1403-ROM/tree/main/dumps/pc1421)), the rules from the
@@ -708,17 +521,13 @@ tokenizer ([ROM D378](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc14
 and read back in PRO mode; what the 27 new words do from their routines in the ROM and chapter 6 of the instruction
 manual.
 
-118 keywords.
-
-* **Abbreviations:** the rule is the PC-1403's: a dot takes the first keyword in the table that starts with the
-  letters typed. The new words stand between the old ones, and among the old keywords this changes only `SIN`: it
-  has no abbreviation here, because `SI.` is `SINTE`.
+* **Abbreviations:** the new words stand between the old ones, and among the old keywords this changes only `SIN`:
+  it has no abbreviation here, because `SI.` is `SINTE`.
 * **A point behind SIN or INT:** `SINTE` and `INTE` stand before `SIN` and `INT` in the table, so the point counts
   as an abbreviation dot even when a number was meant: `SIN .5` is stored as `SINTE 5` and `INT .7` as `INTE 7`.
   `INT E`, with the variable `E`, is stored as `INTE` too; write `INT (E)`.
   Type `SIN 0.5`.
-* **No longest match** and **blanks inside keywords** as on the PC-1403: `TOTAL` is stored as `TO` + `TAL`. The new
-  short words make this more frequent: `AMU` is stored as `A` + `MU`.
+* **No longest match:** the new short words make it more frequent: `AMU` is stored as `A` + `MU`.
 * **`DAYSI` and `DAYSII`** end in the Roman numerals I and II, which are characters of their own (7B, 7C) in the
   keyword table. The letters D A Y S I typed one by one stay five letters. The words come from their keys,
   **SHIFT** **0** and **SHIFT** **+/−**, or for `DAYSI` from `DAY.`; `DAYSII` has no abbreviation. This table
@@ -731,128 +540,153 @@ manual.
   an expression. They can also be assigned to, as in `PV=1000`. `FIN` is a modifier: it is accepted only behind
   `ERASE`.
 
-The keywords are described in the [PC-1401/1402/1421 BASIC Reference](PC-1401-BASIC-Reference.md#command-dictionary).
+### The table
 
-| Keyword | Abbrev | Code | Kind | Notes |
-|---------|--------|------|------|-------|
-| `AREAD` | `A` | E1 | Statement |  |
-| `AND` | `AN` | A1 | Operator |  |
-| `ABS` | `AB` | 99 | Function |  |
-| `ATN` | `AT` | 9F | Function |  |
-| `ASN` | `AS` | 9D | Function |  |
-| `ACS` | `AC` | 9E | Function |  |
-| `ASC` |  | A4 | Function |  |
-| `AHS` | `AH` | 8D | Function |  |
-| `AHC` |  | 8E | Function |  |
-| `AHT` |  | 8F | Function |  |
-| `ACC` |  | B8 | Statement | PC-1421 only; `AC.` is `ACS` |
-| `AMRT` | `AM` | B9 | Statement | PC-1421 only |
-| `APR` | `AP` | BD | Function | PC-1421 only |
-| `BEEP` | `B` | C4 | Statement |  |
-| `BAL` | `BA` | F5 | Function | PC-1421 only; value |
-| `BGNON` | `BG` | CE | Statement | PC-1421 only |
-| `BGNOFF` | `BGNOF` | CF | Statement | PC-1421 only; `BGN.` is `BGNON` |
-| `CONT` | `C` | B2 | Statement |  |
-| `CLEAR` | `CL` | C9 | Statement |  |
-| `CLOAD` | `CLO` | B7 | Statement |  |
-| `CSAVE` | `CS` | B6 | Statement |  |
-| `COS` |  | 96 | Function | `CO.` is `CONT` |
-| `CHR$` | `CH` | A8 | Function |  |
-| `CUR` | `CU` | 89 | Function |  |
-| `CALL` | `CA` | CC | Statement |  |
-| `COMP` | `COM` | BA | Function | PC-1421 only; `CO.` is `CONT` |
-| `CST` |  | EA | Function | PC-1421 only; value; `CS.` is `CSAVE` |
-| `CFI` | `CF` | F9 | Function | PC-1421 only; array of the cash flows; the **CFi** key |
-| `DIM` | `D` | CB | Statement |  |
-| `DEGREE` | `DE` | C1 | Statement |  |
-| `DEG` |  | 9B | Function | `DE.` is `DEGREE` |
-| `DMS` | `DM` | 9C | Function |  |
-| `DECI` | `DEC` | 84 | Function |  |
-| `DATA` | `DA` | DC | Statement |  |
-| `DAYSI` | `DAY` | BE | Function | PC-1421 only; the key **SHIFT** **0**; not the letters DAYSI, see above |
-| `DAYSII` |  | BF | Function | PC-1421 only; the key **SHIFT** **+/−**; `DAYS.` is `DAYSI`, see above |
-| `END` | `E` | D8 | Statement |  |
-| `EXP` | `EX` | 93 | Function |  |
-| `EFF` | `EF` | BC | Function | PC-1421 only |
-| `ERASE` | `ER` | E5 | Statement | PC-1421 only |
-| `FOR` | `F` | D5 | Statement |  |
-| `FACT` | `FA` | 90 | Function |  |
-| `FV` |  | EF | Function | PC-1421 only; value; `F.` is `FOR` |
-| `FIN` | `FI` | E6 | Modifier | PC-1421 only; in `ERASE FIN` |
-| `GOTO` | `G` | C6 | Statement |  |
-| `GOSUB` | `GOS` | E0 | Statement |  |
-| `GRAD` | `GR` | C3 | Statement |  |
-| `HEX` | `H` | 85 | Function |  |
-| `HSN` | `HS` | 8A | Function |  |
-| `HCS` | `HC` | 8B | Function |  |
-| `HTN` | `HT` | 8C | Function |  |
-| `INPUT` | `I` | DF | Statement |  |
-| `IF` |  | D4 | Statement |  |
-| `INTE` | `INT` | F4 | Function | PC-1421 only; value |
-| `IRR` | `IR` | F2 | Function | PC-1421 only; value |
-| `INT` |  | 98 | Function | `INT.` is `INTE` |
-| `INKEY$` | `INK` | AD | Function |  |
-| `LIST` | `L` | B4 | Statement |  |
-| `LLIST` | `LL` | B5 | Statement |  |
-| `LPRINT` | `LP` | E2 | Statement |  |
-| `LOG` | `LO` | 92 | Function |  |
-| `LN` |  | 91 | Function |  |
-| `LET` | `LE` | D6 | Statement |  |
-| `LEN` |  | A6 | Function |  |
-| `LEFT$` | `LEF` | AB | Function |  |
-| `MEM` | `M` | AF | Function |  |
-| `MID$` | `MI` | AA | Function |  |
-| `MAR` | `MA` | EC | Function | PC-1421 only; value |
-| `MU` |  | ED | Function | PC-1421 only; value; `M.` is `MEM` |
-| `MDF` | `MD` | BB | Function | code 80 on the PC-1403 |
-| `NEXT` | `N` | D9 | Statement |  |
-| `NOT` | `NO` | A3 | Operator |  |
-| `NEW` |  | B1 | Statement |  |
-| `NPV` | `NP` | F1 | Function | PC-1421 only; value |
-| `NI` |  | F8 | Function | PC-1421 only; array of the counts; the keys **SHIFT** **CFi**; `N.` is `NEXT` |
-| `ON` | `O` | D3 | Statement |  |
-| `OR` |  | A2 | Operator |  |
-| `PRINT` | `P` | DE | Statement |  |
-| `PASS` | `PA` | B3 | Statement |  |
-| `PI` |  | AE | Function |  |
-| `POL` | `PO` | 82 | Function |  |
-| `PEEK` | `PE` | A7 | Function |  |
-| `POKE` | `POK` | CD | Statement |  |
-| `PAUSE` | `PAU` | DD | Statement |  |
-| `PV` |  | EE | Function | PC-1421 only; value; `P.` is `PRINT` |
-| `PMT` | `PM` | F0 | Function | PC-1421 only; value |
-| `PRN` |  | F3 | Function | PC-1421 only; value; `PR.` is `PRINT` |
-| `RUN` | `R` | B0 | Statement |  |
-| `RETURN` | `RE` | E3 | Statement |  |
-| `READ` | `REA` | DB | Statement |  |
-| `RESTORE` | `RES` | E4 | Statement |  |
-| `RND` | `RN` | A0 | Function |  |
-| `RANDOM` | `RA` | C0 | Statement |  |
-| `RIGHT$` | `RI` | AC | Function |  |
-| `RADIAN` | `RAD` | C2 | Statement |  |
-| `REM` |  | D7 | Statement |  |
-| `REC` |  | 81 | Function |  |
-| `ROT` | `RO` | 83 | Operator | binary: `x ROT n` is the n-th root of x |
-| `RCP` | `RC` | 87 | Function |  |
-| `STOP` | `S` | DA | Statement |  |
-| `SQR` | `SQ` | 94 | Function |  |
-| `SGN` | `SG` | 9A | Function |  |
-| `STR$` | `STR` | A9 | Function |  |
-| `STEP` | `STE` | D1 | Modifier |  |
-| `SQU` |  | 88 | Function |  |
-| `SEL` | `SE` | EB | Function | PC-1421 only; value |
-| `SPRN` | `SP` | F6 | Function | PC-1421 only; value |
-| `SINTE` | `SI` | F7 | Function | PC-1421 only; value |
-| `SIN` |  | 95 | Function | `SI.` and `SIN.` are `SINTE` |
-| `THEN` | `T` | D2 | Modifier |  |
-| `TAN` | `TA` | 97 | Function |  |
-| `TRON` | `TR` | C7 | Statement |  |
-| `TROFF` | `TROF` | C8 | Statement |  |
-| `TO` |  | D0 | Modifier |  |
-| `TEN` | `TE` | 86 | Function |  |
-| `USING` | `U` | CA | Statement |  |
-| `VAL` | `V` | A5 | Function |  |
-| `WAIT` | `W` | C5 | Statement |  |
+| Keyword | Abbrev | Code | Kind | Machines | Notes |
+|---------|--------|------|------|----------|-------|
+| `AREAD` | `A` | E1 | Statement | 1403 1401 1421 |  |
+| `AND` | `AN` | A1 | Operator | 1403 1401 1421 |  |
+| `ABS` | `AB` | 99 | Function | 1403 1401 1421 |  |
+| `ATN` | `AT` | 9F | Function | 1403 1401 1421 |  |
+| `ASN` | `AS` | 9D | Function | 1403 1401 1421 |  |
+| `ACS` | `AC` | 9E | Function | 1403 1401 1421 |  |
+| `ASC` |  | A4 | Function | 1403 1401 1421 |  |
+| `AHS` | `AH` | 8D | Function | 1403 1401 1421 |  |
+| `AHC` |  | 8E | Function | 1403 1401 1421 |  |
+| `AHT` |  | 8F | Function | 1403 1401 1421 |  |
+| `ACC` |  | B8 | Statement | 1421 | `AC.` is `ACS` |
+| `AMRT` | `AM` | B9 | Statement | 1421 |  |
+| `APR` | `AP` | BD | Function | 1421 |  |
+| `BEEP` | `B` | C4 | Statement | 1403 1401 1421 |  |
+| `BAL` | `BA` | F5 | Function | 1421 | value |
+| `BGNON` | `BG` | CE | Statement | 1421 |  |
+| `BGNOFF` | `BGNOF` | CF | Statement | 1421 | `BGN.` is `BGNON` |
+| `CONT` | `C` | B2 | Statement | 1403 1401 1421 |  |
+| `CLEAR` | `CL` | C9 | Statement | 1403 1401 1421 |  |
+| `CLOAD` | `CLO` | B7 | Statement | 1403 1401 1421 |  |
+| `CSAVE` | `CS` | B6 | Statement | 1403 1401 1421 |  |
+| `COS` |  | 96 | Function | 1403 1401 1421 | `CO.` is `CONT` |
+| `CHR$` | `CH` | A8 | Function | 1403 1401 1421 |  |
+| `CLOSE` | `CLOS` | BC | Statement | 1403 | CE-140F disk |
+| `CUR` | `CU` | 89 | Function | 1403 1401 1421 |  |
+| `CALL` | `CA` | CC | Statement | 1403 1401 1421 |  |
+| `CHAIN` | `CHA` | E5 | Statement | 1403 |  |
+| `COMP` | `COM` | BA | Function | 1421 | `CO.` is `CONT` |
+| `CST` |  | EA | Function | 1421 | value; `CS.` is `CSAVE` |
+| `CFI` | `CF` | F9 | Function | 1421 | array of the cash flows; the **CFi** key |
+| `DIM` | `D` | CB | Statement | 1403 1401 1421 |  |
+| `DEGREE` | `DE` | C1 | Statement | 1403 1401 1421 |  |
+| `DEG` |  | 9B | Function | 1403 1401 1421 | `DE.` is `DEGREE` |
+| `DMS` | `DM` | 9C | Function | 1403 1401 1421 |  |
+| `DECI` | `DEC` | 84 | Function | 1403 1401 1421 |  |
+| `DATA` | `DA` | DC | Statement | 1403 1401 1421 |  |
+| `DAYSI` | `DAY` | BE | Function | 1421 | the key **SHIFT** **0**; not the letters DAYSI, see above |
+| `DAYSII` |  | BF | Function | 1421 | the key **SHIFT** **+/−**; `DAYS.` is `DAYSI`, see above |
+| `END` | `E` | D8 | Statement | 1403 1401 1421 |  |
+| `EXP` | `EX` | 93 | Function | 1403 1401 1421 |  |
+| `EFF` | `EF` | BC | Function | 1421 |  |
+| `ERASE` | `ER` | E5 | Statement | 1421 |  |
+| `FOR` | `F` | D5 | Statement | 1403 1401 1421 |  |
+| `FACT` | `FA` | 90 | Function | 1403 1401 1421 |  |
+| `FV` |  | EF | Function | 1421 | value; `F.` is `FOR` |
+| `FIN` | `FI` | E6 | Modifier | 1421 | in `ERASE FIN` |
+| `GOTO` | `G` | C6 | Statement | 1403 1401 1421 |  |
+| `GOSUB` | `GOS` | E0 | Statement | 1403 1401 1421 |  |
+| `GRAD` | `GR` | C3 | Statement | 1403 1401 1421 |  |
+| `HEX` | `H` | 85 | Function | 1403 1401 1421 |  |
+| `HSN` | `HS` | 8A | Function | 1403 1401 1421 |  |
+| `HCS` | `HC` | 8B | Function | 1403 1401 1421 |  |
+| `HTN` | `HT` | 8C | Function | 1403 1401 1421 |  |
+| `INPUT` | `I` | DF | Statement | 1403 1401 1421 |  |
+| `IF` |  | D4 | Statement | 1403 1401 1421 |  |
+| `INTE` | `INT` | F4 | Function | 1421 | value |
+| `IRR` | `IR` | F2 | Function | 1421 | value |
+| `INT` |  | 98 | Function | 1403 1401 1421 | PC-1421: `INT.` is `INTE` |
+| `INKEY$` | `INK` | AD | Function | 1403 1401 1421 |  |
+| `LIST` | `L` | B4 | Statement | 1403 1401 1421 |  |
+| `LLIST` | `LL` | B5 | Statement | 1403 1401 1421 |  |
+| `LPRINT` | `LP` | E2 | Statement | 1403 1401 1421 |  |
+| `LOG` | `LO` | 92 | Function | 1403 1401 1421 |  |
+| `LN` |  | 91 | Function | 1403 1401 1421 |  |
+| `LOAD` | `LOA` | BE | Statement | 1403 | CE-140F disk |
+| `LET` | `LE` | D6 | Statement | 1403 1401 1421 |  |
+| `LEN` |  | A6 | Function | 1403 1401 1421 |  |
+| `LEFT$` | `LEF` | AB | Function | 1403 1401 1421 |  |
+| `MEM` | `M` | AF | Function | 1403 1401 1421 |  |
+| `MID$` | `MI` | AA | Function | 1403 1401 1421 |  |
+| `MERGE` | `MER` | B8 | Statement | 1403 |  |
+| `MDF` | `MD` | 80 | Function | 1403 | code BB on the PC-1421 |
+| `MAR` | `MA` | EC | Function | 1421 | value |
+| `MU` |  | ED | Function | 1421 | value; `M.` is `MEM` |
+| `MDF` | `MD` | BB | Function | 1421 | code 80 on the PC-1403 |
+| `NEXT` | `N` | D9 | Statement | 1403 1401 1421 |  |
+| `NOT` | `NO` | A3 | Operator | 1403 1401 1421 |  |
+| `NEW` |  | B1 | Statement | 1403 1401 1421 |  |
+| `NPV` | `NP` | F1 | Function | 1421 | value |
+| `NI` |  | F8 | Function | 1421 | array of the counts; the keys **SHIFT** **CFi**; `N.` is `NEXT` |
+| `ON` | `O` | D3 | Statement | 1403 1401 1421 |  |
+| `OPEN` | `OP` | BB | Statement | 1403 | CE-140F disk |
+| `OR` |  | A2 | Operator | 1403 1401 1421 |  |
+| `PRINT` | `P` | DE | Statement | 1403 1401 1421 |  |
+| `PASS` | `PA` | B3 | Statement | 1403 1401 1421 |  |
+| `PI` |  | AE | Function | 1403 1401 1421 |  |
+| `POL` | `PO` | 82 | Function | 1403 1401 1421 |  |
+| `PEEK` | `PE` | A7 | Function | 1403 1401 1421 |  |
+| `POKE` | `POK` | CD | Statement | 1403 1401 1421 |  |
+| `PAUSE` | `PAU` | DD | Statement | 1403 1401 1421 |  |
+| `PV` |  | EE | Function | 1421 | value; `P.` is `PRINT` |
+| `PMT` | `PM` | F0 | Function | 1421 | value |
+| `PRN` |  | F3 | Function | 1421 | value; `PR.` is `PRINT` |
+| `RUN` | `R` | B0 | Statement | 1403 1401 1421 |  |
+| `RETURN` | `RE` | E3 | Statement | 1403 1401 1421 |  |
+| `READ` | `REA` | DB | Statement | 1403 1401 1421 |  |
+| `RESTORE` | `RES` | E4 | Statement | 1403 1401 1421 |  |
+| `RND` | `RN` | A0 | Function | 1403 1401 1421 |  |
+| `RANDOM` | `RA` | C0 | Statement | 1403 1401 1421 |  |
+| `RIGHT$` | `RI` | AC | Function | 1403 1401 1421 |  |
+| `RADIAN` | `RAD` | C2 | Statement | 1403 1401 1421 |  |
+| `REM` |  | D7 | Statement | 1403 1401 1421 |  |
+| `REC` |  | 81 | Function | 1403 1401 1421 |  |
+| `ROT` | `RO` | 83 | Operator | 1403 1401 1421 | binary: `x ROT n` is the n-th root of x |
+| `RCP` | `RC` | 87 | Function | 1403 1401 1421 |  |
+| `STOP` | `S` | DA | Statement | 1403 1401 1421 |  |
+| `SQR` | `SQ` | 94 | Function | 1403 1401 1421 |  |
+| `SIN` | `SI` | 95 | Function | 1403 1401 | the PC-1421's `SIN` stands behind `SINTE`, below |
+| `SGN` | `SG` | 9A | Function | 1403 1401 1421 |  |
+| `STR$` | `STR` | A9 | Function | 1403 1401 1421 |  |
+| `SAVE` | `SA` | BD | Statement | 1403 | CE-140F disk |
+| `STEP` | `STE` | D1 | Modifier | 1403 1401 1421 |  |
+| `SQU` |  | 88 | Function | 1403 1401 1421 |  |
+| `SEL` | `SE` | EB | Function | 1421 | value |
+| `SPRN` | `SP` | F6 | Function | 1421 | value |
+| `SINTE` | `SI` | F7 | Function | 1421 | value |
+| `SIN` |  | 95 | Function | 1421 | `SI.` and `SIN.` are `SINTE` |
+| `THEN` | `T` | D2 | Modifier | 1403 1401 1421 |  |
+| `TAN` | `TA` | 97 | Function | 1403 1401 1421 |  |
+| `TRON` | `TR` | C7 | Statement | 1403 1401 1421 |  |
+| `TROFF` | `TROF` | C8 | Statement | 1403 1401 1421 |  |
+| `TO` |  | D0 | Modifier | 1403 1401 1421 |  |
+| `TEN` | `TE` | 86 | Function | 1403 1401 1421 |  |
+| `USING` | `U` | CA | Statement | 1403 1401 1421 |  |
+| `VAL` | `V` | A5 | Function | 1403 1401 1421 |  |
+| `WAIT` | `W` | C5 | Statement | 1403 1401 1421 |  |
+| `APPEND` | `AP` | EFE1 | Modifier | 1403 | part of `OPEN` |
+| `AS` |  | EFE2 | Modifier | 1403 | part of `OPEN` and `NAME`; `AS.` is `ASN`, and `AS N` with a space is `ASN` too |
+| `COPY` | `COP` | EFB6 | Statement | 1403 | CE-140F disk |
+| `DSKF` | `DS` | EF81 | Function | 1403 | CE-140F disk |
+| `DELETE` | `DEL` | EFA9 | Statement | 1403 | `DE.` is `DEGREE` |
+| `EOF` | `EO` | EF80 | Function | 1403 | CE-140F disk |
+| `FILES` | `FI` | EFB0 | Statement | 1403 | CE-140F disk |
+| `INIT` | `INI` | EFB2 | Statement | 1403 | CE-140F disk |
+| `KILL` | `K` | EFB3 | Statement | 1403 | CE-140F disk |
+| `LOF` |  | EF82 | Function | 1403 | CE-140F disk |
+| `LOC` |  | EF83 | Function | 1403 | CE-140F disk |
+| `LFILES` | `LF` | EFB1 | Statement | 1403 | CE-140F disk |
+| `NAME` | `NA` | EFB4 | Statement | 1403 | CE-140F disk |
+| `OUTPUT` | `OU` | EFE0 | Modifier | 1403 | part of `OPEN` |
+| `RENUM` | `REN` | EFA8 | Statement | 1403 | `RE.` is `RETURN` |
+| `SET` | `SE` | EFB5 | Statement | 1403 | CE-140F disk |
+| `XOR` | `X` | EFA1 | Operator | 1403 | `5 XOR 3` gives 6 in the emulator |
 
 ## Table `Pc1360`: PC-1360 BASIC
 

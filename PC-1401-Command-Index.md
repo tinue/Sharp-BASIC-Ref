@@ -1,6 +1,6 @@
 # Sharp PC-1401/1402/1421 Command Index
 
-→ [README](README.md) · [BASIC Reference](PC-1401-BASIC-Reference.md) · [Error Code Reference](PC-1401-Error-Codes.md) · Keyword Tokens: [PC-1401/1402](Keyword-Tokens.md#table-pc1401-pc-1401-and-pc-1402-basic), [PC-1421](Keyword-Tokens.md#table-pc1421-pc-1421-basic)
+→ [README](README.md) · [BASIC Reference](PC-1401-BASIC-Reference.md) · [Error Code Reference](PC-1401-Error-Codes.md) · Keyword Tokens: [PC-1401/1402](Keyword-Tokens.md#pc-1401-and-pc-1402), [PC-1421](Keyword-Tokens.md#pc-1421)
 
 Every BASIC keyword of the PC-1401, PC-1402 and PC-1421 (EL-5510), grouped by topic, including the cassette and printer
 commands of the **CE-126P**. Commands and topics marked *PC-1421 only* don't exist on the PC-1401 and PC-1402. Each

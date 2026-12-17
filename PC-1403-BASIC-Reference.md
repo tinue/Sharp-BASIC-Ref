@@ -1,6 +1,6 @@
 # Sharp PC-1403 BASIC Reference
 
-→ [README](README.md) · [Command Index](PC-1403-Command-Index.md) · [Error Code Reference](PC-1403-Error-Codes.md) · [Keyword Tokens](Keyword-Tokens.md#table-pc1403-pc-1403-and-pc-1403h-basic)
+→ [README](README.md) · [Command Index](PC-1403-Command-Index.md) · [Error Code Reference](PC-1403-Error-Codes.md) · [Keyword Tokens](Keyword-Tokens.md#pc-1403-and-pc-1403h)
 
 > **Sources:** the PC-1403 Operation Manual (chapters 4–8 and the appendices), the CE-140F Pocket Disk
 > Drive operation manual, the period books by Schulze and Laue, and the commented disassembly of the
@@ -79,7 +79,7 @@ typed directly, but an assignment without `LET` (`A=5`) can.
 
 Typed keywords may be abbreviated with a dot: `P.` is `PRINT`, `I.` is `INPUT`. The rule is simple and exact: the
 dot takes the first keyword in the ROM's table whose name starts with the letters typed. Each entry below shows
-its shortest abbreviation; the full list is in [Keyword Tokens](Keyword-Tokens.md#table-pc1403-pc-1403-and-pc-1403h-basic).
+its shortest abbreviation; the full list is in [Keyword Tokens](Keyword-Tokens.md#pc-1403-and-pc-1403h).
 Spaces inside a keyword are ignored, and a keyword is recognized as soon as its name is complete, even inside a
 longer word: `TOTAL` is stored as `TO` + `TAL`.
 
@@ -1428,7 +1428,7 @@ address calls it after loading when it is not zero.
 
 ## See also
 
-- [PC-1403 Command Index](PC-1403-Command-Index.md) · [PC-1403 Error Codes](PC-1403-Error-Codes.md) · [Keyword Tokens, table `Pc1403`](Keyword-Tokens.md#table-pc1403-pc-1403-and-pc-1403h-basic)
+- [PC-1403 Command Index](PC-1403-Command-Index.md) · [PC-1403 Error Codes](PC-1403-Error-Codes.md) · [Keyword Tokens, table `Pc140x`](Keyword-Tokens.md#table-pc140x-pc-1401-pc-1402-pc-1403-pc-1403h-and-pc-1421-basic) (rows tagged `1403`)
 - [PC-1403-ROM](https://github.com/tinue/PC-1403-ROM): the PC-1403 ROM dumps and their commented disassembly.
 - [PC-1403-Ref](https://github.com/tinue/PC-1403-Ref): hardware and firmware reference for the SC61860 pocket
   computers (memory maps, system RAM, ROM routines, tape and 11-pin formats).
