@@ -890,13 +890,13 @@ emulator, and the program area read back agrees with this table (fixtures in Sha
 
 | Keyword | Abbrev | Code | Kind | Notes |
 |---------|--------|------|------|-------|
-| `ASC` | `A` | FED0 | Function |  |
+| `ASC` | `A` | FED0 | Function | `A.` and `AS.` are `ASC` (table order); on the PC-1403 `A.` is `AREAD` |
 | `AND` | `AN` | FEA1 | Operator |  |
 | `ABS` | `AB` | FE99 | Function |  |
 | `ATN` | `AT` | FE9F | Function |  |
 | `ASN` |  | FE9D | Function | `AS.` is `ASC` |
 | `ACS` | `AC` | FE9E | Function |  |
-| `AREAD` | `AR` | FE63 | Statement |  |
+| `AREAD` | `AR` | FE63 | Statement | `A.` is `ASC` |
 | `APPEND` | `AP` | FE72 | Modifier | part of `OPEN` |
 | `AS` |  | FE73 | Modifier | part of `OPEN` and `NAME`; `AS.` is `ASC` |
 | `ARUN` | `ARU` | FE74 | Statement |  |
@@ -979,7 +979,7 @@ emulator, and the program area read back agrees with this table (fixtures in Sha
 | `PASS` | `PA` | FE13 | Statement |  |
 | `PI` |  | FEAE | Function |  |
 | `PEEK` | `PE` | FEA4 | Function |  |
-| `POKE` | `PO` | FE32 | Statement |  |
+| `POKE` | `PO` | FE32 | Statement | no `POL` on the PC-1360, so `PO.` is `POKE` |
 | `POINT` | `POI` | FEAD | Function |  |
 | `PSET` | `PS` | FE34 | Statement |  |
 | `PRESET` | `PRE` | FE35 | Statement |  |
