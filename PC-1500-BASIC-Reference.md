@@ -1786,7 +1786,7 @@ Follow these steps for reliable saves:
 
 ## CE-150 — Internal Technical Reference
 
-This section contains low-level details from the ROM disassembly. It is not needed for BASIC programming.
+This section contains low-level details from the [ROM listing](https://github.com/tinue/PC-1500-ROM/blob/main/disasm/ce150/CE-150.asm). It is not needed for BASIC programming.
 
 ### CE-150 Working Registers (0x79E0-0x79F9)
 
@@ -1796,7 +1796,7 @@ This section contains low-level details from the ROM disassembly. It is not need
 | 0x79E2-0x79E3 | USER_CTRY | 2 | User counter Y (pen Y coordinate) |
 | 0x79E4-0x79E5 | SCIS_CTRY | 2 | Scissoring counter Y direction |
 | 0x79E6 | ABS_POSX | 1 | Absolute position X counter |
-| 0x79E7-0x79E8 | SCIS_EXTY | 2 | Scissoring counter X direction |
+| 0x79E7-0x79E8 | SCIS_EXTX | 2 | Scissoring counter X direction (low byte first) |
 | 0x79E9 | PEN_UPDOWN | 1 | Pen up/down state |
 | 0x79EA | LINE_TYPE | 1 | Line type (0-9) for GRAPH mode |
 | 0x79EB | DOT_LINE_CTR | 1 | Dotted line counter |
@@ -1833,12 +1833,12 @@ This section contains low-level details from the ROM disassembly. It is not need
 | Address | Function | Description |
 |---------|----------|-------------|
 | $A000-$A28A | PRNT_VEC | Character vectors (651 bytes) |
-| $A28B | MGP1_150 | Start of MGP 1 program block |
+| $A28B | XMOVE_L | Move the pen XL steps to the left |
 | $A519 | COLDES | Color designation routine |
 | $A769 | MOTOFF | Printer motor OFF |
 | $A781 | PRINT_150 | Print ASCII character (no LF) |
 | $A8DD | MOTDRV | Motor drive — move pen |
-| $A951 | LFEED | Single line feed |
+| $A9F1 | LINEFEED | Single line feed |
 | $AA04 | NLFEED | Multiple line feeds (n times) |
 | $AAE3 | PENUPDOWN | Pen up/down control |
 | $ABEF | GRPHPREP | Switch from text to graphics mode |
