@@ -465,7 +465,8 @@ DELETE 100,
 50 IF EOF(2) THEN CLOSE #2: END
 ```
 
-- **Remarks:** A file that is not open is an error; `n` outside 2–7 is ERROR 2 [ROM 0A:7E05](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L13295).
+- **Remarks:** Right after `OPEN` of an empty file it is still 0: `INPUT #n` reads one empty item, then it is
+  1<sup>[v15](#v15)</sup>. (On the PC-1600 it is 1 at once.) A file that is not open is an error; `n` outside 2–7 is ERROR 2 [ROM 0A:7E05](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L13295).
 
 #### EXP
 - **Format:** `EXP <x>` — **Abbr.** `EX.` — **See also:** LN, TEN
@@ -603,7 +604,10 @@ DELETE 100,
     What was saved with `D*` must be read with `D*`, and what was saved with `D,E,F` with single names.
   - **Disk:** reads items of the open file `n` (2–7, opened `FOR INPUT`). Variables may be fixed, simple, array
     elements or whole arrays (`B(*)`). Numbers are separated by `,`, space or CR LF; strings by `,` or CR LF; leading
-    spaces are skipped; a string in quotes may contain commas.
+    spaces are skipped, trailing spaces of a string are kept. A string that starts with `"` runs to the next `"`,
+    commas included; text behind that is the next item (`"IJ"KL` gives `IJ` and `KL`). A `"` further inside a string is
+    ordinary text. `,,` gives an empty item. An item has at most 80 characters; the rest is the next
+    item<sup>[v15](#v15)</sup>.
 
 ```
 INPUT# "DATA1";A,B,X,Y
@@ -1414,10 +1418,13 @@ and gives ERROR 2 when the value does not fit the format or would need more than
 
 <a id="v15"></a>
 **v15 — The CE-140F commands.** Syntax, defaults and errors of all disk commands (`OPEN` … `SET`, `EOF`, `LOC`, `LOF`,
-`DSKF`, `SAVE M`, `LOAD M`, `LFILES`) are taken from the CE-140F manual and the PC-1403 ROM; they have not been run
-on a PC-1403 with a drive. Without a drive, `LOAD "A"` gives ERROR 8 and `CLOSE` and `SAVE "A"` end quietly
+`DSKF`, `SAVE M`, `LOAD M`, `LFILES`) are taken from the CE-140F manual and the PC-1403 ROM; most have not been
+run on a PC-1403 with a drive. Checked on a PC-1403H with a CE-140F: `OPEN` for input and output, `CLOSE`, `PRINT #n`,
+`INPUT #n`, `EOF` and `LOF` (1 for an empty file: its end mark `&1A` counts). How `INPUT #n` splits items comes from
+that test, which showed their number and lengths; the manual says instead that text after a `"` inside a string is
+ignored. Without a drive, `LOAD "A"` gives ERROR 8 and `CLOSE` and `SAVE "A"` end quietly
 (checked in an emulator).
-[ROM 0A:6E41](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L10230) … [ROM 0A:7E6B](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L13406). *Test:* each command with a CE-140F.
+[ROM 0A:6E41](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L10230) … [ROM 0A:7E6B](https://github.com/tinue/PC-1403-ROM/blob/main/disasm/pc1403h/PC1403-BANK0A.asm#L13406). *Test:* the other commands with a CE-140F.
 
 <a id="v16"></a>
 **v16 — SAVE M entry address and LOAD M auto-start.** `SAVE M` stores an optional entry address; `LOAD M` without an
